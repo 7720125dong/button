@@ -135,13 +135,34 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
 <div class="overlay" id="shopO"><div class="panel"><div style="display:flex;justify-content:space-between;margin-bottom:20px;flex-shrink:0;"><h2 style="color:#ffd966">🛍️ 商店</h2><div style="color:#ffd966;background:rgba(255,215,100,.1);padding:6px 16px;border-radius:20px">余额: <span id="sBal">0</span></div></div><div class="tabs"><button class="tab active" data-t="t1">解压按钮</button><button class="tab" data-t="t2">升级功能</button><button class="tab" data-t="t3">本地排行</button></div><div class="con active" id="t1"><div class="item"><div class="icon">🔘</div><div class="desc"><b>默认按钮</b>“波”声</div><button id="bDef">装备</button></div><div class="item"><div class="icon">🪵</div><div class="desc"><b>木头</b>“哒”声</div><button id="bWd">2000</button></div><div class="item"><div class="icon">🐟</div><div class="desc"><b>咸鱼</b>“啪”声</div><button id="bFs">5000</button></div></div><div class="con" id="t2"><div class="item"><div class="icon">🤖</div><div class="desc"><b>自动点击机器人</b><span id="rD">1000 购买</span></div><button id="bRb">1000</button></div><div class="item"><div class="icon">👆️</div><div class="desc"><b>手指点击升级</b><span id="fD">升级 1000</span></div><button id="bFg">升级</button></div></div><div class="con" id="t3"><div class="rank-list" id="rankList"></div></div><button class="close" id="cShop">关闭商店</button></div></div>
 
 <div class="overlay" id="achO"><div class="panel"><div class="ach-h"><span>🏆 成就大厅</span><span class="ach-p" id="achP">0 / 0</span></div><div class="ach-l" id="achL"></div><button class="close" id="cAch">关闭</button></div></div>
-<div class="overlay" id="setO"><div class="panel"><div class="ach-h" style="flex-shrink:0;"><span>⚙️ 设置</span></div><div class="set-list"><div class="set-i"><div><div class="set-t">玩家昵称</div><div class="set-d">本地排行显示的名字 (连点5次有惊喜)</div></div><input type="text" id="nameInp" style="width:120px;background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:6px 10px;border-radius:10px;outline:none"></div><div class="set-i"><div><div class="set-t">按钮大小</div><div class="set-d">调整主按钮尺寸</div></div><div class="slide"><input type="range" id="szS" min="100" max="260" value="170"><span id="szV" style="font-size:.8rem;color:#ffd966">170 px</span></div></div><div class="set-i"><div><div class="set-t">静音模式</div><div class="set-d">关闭所有音效</div></div><div class="tgl" id="muteT"></div></div><div class="set-i"><div><div class="set-t">暗色模式</div><div class="set-d">深色/浅色主题</div></div><div class="tgl on" id="darkT"></div></div><div class="set-i"><div><div class="set-t">清空数据</div><div class="set-d">重置游戏并记录本地成绩</div></div><button class="danger" id="rstB">重置</button></div></div><button class="close" id="cSet">完成</button></div></div>
+<div class="overlay" id="setO">
+  <div class="panel">
+    <div class="ach-h" style="flex-shrink:0;"><span>⚙️ 设置</span></div>
+    <div class="set-list">
+      <div class="set-i">
+        <div>
+          <div class="set-t">玩家昵称</div>
+          <div class="set-d">本地排行显示的名字</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <input type="text" id="nameInp" style="width:100px;background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:6px 10px;border-radius:10px;outline:none">
+          <button class="btn-equip" id="saveNameBtn" style="padding:6px 12px; border-radius:10px; font-size:0.8rem; min-width: auto;">修改</button>
+        </div>
+      </div>
+      <div class="set-i"><div><div class="set-t">按钮大小</div><div class="set-d">调整主按钮尺寸</div></div><div class="slide"><input type="range" id="szS" min="100" max="260" value="170"><span id="szV" style="font-size:.8rem;color:#ffd966">170 px</span></div></div>
+      <div class="set-i"><div><div class="set-t">静音模式</div><div class="set-d">关闭所有音效</div></div><div class="tgl" id="muteT"></div></div>
+      <div class="set-i"><div><div class="set-t">暗色模式</div><div class="set-d">深色/浅色主题</div></div><div class="tgl on" id="darkT"></div></div>
+      <div class="set-i"><div><div class="set-t">清空数据</div><div class="set-d">重置游戏并记录本地成绩</div></div><button class="danger" id="rstB">重置</button></div>
+    </div>
+    <button class="close" id="cSet">完成</button>
+  </div>
+</div>
 <div class="overlay" id="cfmO"><div class="panel confirm"><h3 id="cfmT">确认</h3><p id="cfmM"></p><div class="act"><button class="no" id="cfmN">取消</button><button class="yes" id="cfmY">确认</button></div></div></div>
 
 <div id="devModal" class="gacha-modal" style="z-index:600;">
   <div class="gacha-panel" style="padding:40px 20px;">
-    <div style="color:#ff4d4d; font-size:1.5rem; margin-bottom:20px; font-weight:900; text-shadow:0 0 10px #ff0000;">⚠️ 开发者模式已激活 ⚠️</div>
-    <div style="color:#fff; margin-bottom:30px;">无限点击已开启！</div>
+    <div id="devTitle" style="color:#ff4d4d; font-size:1.5rem; margin-bottom:20px; font-weight:900; text-shadow:0 0 10px #ff0000;">⚠️ 开发者模式已激活 ⚠️</div>
+    <div id="devDesc" style="color:#fff; margin-bottom:30px;">无限点击已开启！</div>
     <button class="gacha-start-btn" id="devClose" style="background:#ff4d4d; color:#fff;">确定</button>
   </div>
 </div>
@@ -152,9 +173,10 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
 let count=0,curBtn='default',hasWd=false,hasFs=false,rLv=0,fLv=1,rTimer=null,clicks=0,isMute=false,isDark=true,bSize=170,playerName="匿名玩家";
 let rankData=[]; 
 let comboCount=0; let comboTimer=null;
-let isDevMode = false; // 开发者模式，不依赖缓存
+let isDevMode = false; 
 let devTapCount = 0; let devTapTimer = null; 
 let gachaTimes = 0;
+let trueDataBackup = { count: 0, rLv: 0, fLv: 1 };
 
 const $=id=>document.getElementById(id),btn=$('btn'),cnt=$('cnt'),sBal=$('sBal'),shopO=$('shopO'),cfmO=$('cfmO'),achO=$('achO'),setO=$('setO');
 const achs=[
@@ -197,7 +219,42 @@ $('achB').onclick=()=>{renAch();updAchP();achO.classList.add('show');};
 $('cAch').onclick=()=>achO.classList.remove('show');
 $('setB').onclick=()=>{$('szS').value=bSize;$('szV').textContent=bSize+' px';$('muteT').className='tgl'+(isMute?' on':'');$('darkT').className='tgl'+(isDark?' on':'');$('nameInp').value=playerName;setO.classList.add('show');};
 $('cSet').onclick=()=>setO.classList.remove('show');
-$('nameInp').onchange=(e)=>{playerName=e.target.value.trim()||'匿名玩家';sv();};
+
+// 修改昵称并触发隐藏机制
+$('saveNameBtn').onclick = () => {
+  playerName = $('nameInp').value.trim() || '匿名玩家';
+  $('nameInp').blur();
+  
+  devTapCount++;
+  clearTimeout(devTapTimer);
+  devTapTimer = setTimeout(() => { devTapCount = 0; }, 1000);
+  
+  if (devTapCount >= 5) {
+    isDevMode = !isDevMode;
+    devTapCount = 0;
+    
+    if (isDevMode) {
+      shToast("🔥 开发者无限模式开启！(排行榜已冻结)");
+      trueDataBackup = { count: count, rLv: rLv, fLv: fLv };
+      $('devTitle').textContent = "⚠️ 开发者模式已激活 ⚠️";
+      $('devDesc').textContent = "无限点击已开启！";
+      $('devModal').classList.add('show');
+    } else {
+      shToast("开发者模式已关闭，数据已还原");
+      count = trueDataBackup.count;
+      rLv = trueDataBackup.rLv;
+      fLv = trueDataBackup.fLv;
+      cnt.textContent = count;
+      updUI(); updS(); sv();
+      $('devTitle').textContent = "✅ 开发者模式已关闭 ✅";
+      $('devDesc').textContent = "数据已还原到正常水平";
+      $('devModal').classList.add('show');
+    }
+  } else {
+    sv();
+    shToast("昵称已修改");
+  }
+};
 
 const tB=document.querySelectorAll('.tab');
 tB.forEach(b=>{
@@ -233,7 +290,6 @@ $('szS').oninput=e=>{bSize=parseInt(e.target.value);$('szV').textContent=bSize+'
 $('muteT').onclick=()=>{isMute=!isMute;$('muteT').className='tgl'+(isMute?' on':'');svSt();};
 $('darkT').onclick=()=>{isDark=!isDark;document.body.classList.toggle('light',!isDark);$('darkT').className='tgl'+(isDark?' on':'');svSt();};
 
-// 拦截开发者模式进入排行榜
 $('rstB').onclick=()=>{
   if (isDevMode) {
     count=0;curBtn='default';hasWd=false;hasFs=false;rLv=0;fLv=1;clicks=0;
@@ -242,6 +298,7 @@ $('rstB').onclick=()=>{
     updUI();
     achs.forEach(a=>a.u=false);
     renAch();updAchP();sv();
+    trueDataBackup = { count: 0, rLv: 0, fLv: 1 };
     shToast("⚠️ 开发者模式已重置，成绩未记录");
     return;
   }
@@ -273,7 +330,7 @@ $('cfmY').onclick=()=>{if(cfmC)cfmC();cfmO.classList.remove('show');cfmC=null;};
 $('fsB').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();};
 
 // ==========================================
-// 极简且绝对不卡死的抽奖系统
+// 抽奖系统核心逻辑
 // ==========================================
 const GACHA_COST = 5000;
 let isDrawing = false;
@@ -350,18 +407,6 @@ function startGacha() {
   }, 2000);
 }
 
-// 开发者模式触发
-$('nameInp').onclick = () => {
-  devTapCount++;
-  clearTimeout(devTapTimer);
-  devTapTimer = setTimeout(() => { devTapCount = 0; }, 1000);
-  if (devTapCount >= 5) {
-    isDevMode = !isDevMode;
-    devTapCount = 0;
-    $('devModal').classList.add('show');
-    if(isDevMode) { shToast("🔥 开发者无限模式开启！"); } else { shToast("开发者模式已关闭"); }
-  }
-};
 $('devClose').onclick = () => { $('devModal').classList.remove('show'); };
 
 ld();if(!isDark)document.body.classList.add('light');cnt.textContent=count;updUI();renAch();updAchP();if(rLv>0)stR();renderRank();
