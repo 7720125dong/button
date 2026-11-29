@@ -36,8 +36,6 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
 @keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}30%{opacity:1;transform:translate(-50%,-80%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
 .combo-text{position:fixed;pointer-events:none;z-index:101;font-weight:900;font-size:2rem;color:#ffd966;text-shadow:0 0 20px #ff9f43;transform:translate(-50%,-50%);animation:comboUp .6s ease-out forwards}
 @keyframes comboUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}50%{opacity:1;transform:translate(-50%,-80%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-120%) scale(1)}}
-
-/* 抽奖专属页面 */
 .gacha-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:.3s}
 .gacha-modal.show{opacity:1;visibility:visible}
 .gacha-panel{background:var(--pnl);border-radius:32px;border:1px solid var(--bd);padding:30px 24px;width:90%;max-width:360px;display:flex;flex-direction:column;align-items:center;box-shadow:0 30px 60px rgba(0,0,0,.5);transform:scale(.95);transition:transform .3s}
@@ -51,8 +49,6 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
 .gacha-start-btn:active{transform:scale(.96)}
 .gacha-start-btn:disabled{background:#3a4260;color:#6a7694;box-shadow:none;cursor:not-allowed}
 .gacha-close-text{margin-top:20px;color:#9aa4bf;font-size:0.9rem;cursor:pointer;text-decoration:underline}
-
-/* 普通弹窗 */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:200;display:flex;justify-content:center;align-items:center;opacity:0;visibility:hidden;transition:.3s}
 .overlay.show{opacity:1;visibility:visible}
 .panel{background:var(--pnl);border-radius:32px;border:1px solid var(--bd);padding:24px;width:90%;max-width:420px;height:480px;display:flex;flex-direction:column;box-shadow:0 30px 60px rgba(0,0,0,.3);color:var(--txt);transform:scale(.95);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -149,10 +145,6 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
     <button class="gacha-start-btn" id="devClose" style="background:#ff4d4d; color:#fff;">确定</button>
   </div>
 </div>
-
-<!-- 第一段到此结束，请等我回复后粘贴第二段 JS 代码 -->
-</body>
-</html>
 <script>
 // ==========================================
 // 基础数据与状态
@@ -160,7 +152,7 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
 let count=0,curBtn='default',hasWd=false,hasFs=false,rLv=0,fLv=1,rTimer=null,clicks=0,isMute=false,isDark=true,bSize=170,playerName="匿名玩家";
 let rankData=[]; 
 let comboCount=0; let comboTimer=null;
-let isDevMode = false; 
+let isDevMode = false; // 开发者模式，不依赖缓存
 let devTapCount = 0; let devTapTimer = null; 
 let gachaTimes = 0;
 
@@ -198,13 +190,86 @@ function addClk(a,man=false,x,y){let actualA = a;let isCrit = false;if(man){clic
 window.addEventListener('pointerdown',e=>{if(shopO.classList.contains('show')||cfmO.classList.contains('show')||achO.classList.contains('show')||setO.classList.contains('show')||e.target.closest('.top')||e.target.closest('.gacha-modal'))return;if(curBtn==='wood')playS('w');else if(curBtn==='fish')playS('f');else playS('b');const val=Math.pow(2,fLv-1);addClk(val,true,e.clientX,e.clientY);const r=document.createElement('div');r.className='ripple '+(curBtn==='wood'?'wooden':curBtn==='fish'?'fish':'default');r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';r.style.width='60px';r.style.height='60px';document.body.appendChild(r);setTimeout(()=>r.remove(),700);});
 function stR(){ if(rTimer)clearInterval(rTimer); if(rLv>0)rTimer=setInterval(()=>addClk(Math.pow(2,rLv-1),false),1000); }
 function updUI(){btn.className='bubble '+(curBtn==='default'?'':curBtn);btn.textContent=curBtn==='wood'?'🪵':curBtn==='fish'?'🐟':'🔘';btn.style.width=bSize+'px';btn.style.height=bSize+'px';$('rB').style.display=rLv>0?'inline-block':'none';if(rLv>0)$('rB').textContent=`🤖 机器人 Lv.${rLv} (+${Math.pow(2,rLv-1)})`;$('fB').textContent=`👆️ 手指 Lv.${fLv} (x${Math.pow(2,fLv-1)})`;}
-$('shopB').onclick=()=>{sBal.textContent=count;shopO.classList.add('show');updS();if($('t3').classList.contains('active'))renderRank();};$('cShop').onclick=()=>shopO.classList.remove('show');$('achB').onclick=()=>{renAch();updAchP();achO.classList.add('show');};$('cAch').onclick=()=>achO.classList.remove('show');$('setB').onclick=()=>{$('szS').value=bSize;$('szV').textContent=bSize+' px';$('muteT').className='tgl'+(isMute?' on':'');$('darkT').className='tgl'+(isDark?' on':'');$('nameInp').value=playerName;setO.classList.add('show');};$('cSet').onclick=()=>setO.classList.remove('show');$('nameInp').onchange=(e)=>{playerName=e.target.value.trim()||'匿名玩家';sv();};
-const tB=document.querySelectorAll('.tab');tB.forEach(b=>{b.onclick=()=>{tB.forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.con').forEach(c=>c.classList.remove('active'));$(b.dataset.t).classList.add('active');if(b.dataset.t==='t3')renderRank();};});
-function updS(){const bD=$('bDef');if(curBtn==='default'){bD.textContent='使用中';bD.className='equipped';bD.disabled=true;}else{bD.textContent='装备';bD.className='';bD.disabled=false;}const bW=$('bWd');if(hasWd){if(curBtn==='wood'){bW.textContent='使用中';bW.className='equipped';bW.disabled=true;}else{bW.textContent='装备';bW.className='';bW.disabled=false;}}else{bW.textContent='2000';bW.className='';bW.disabled=count<2000;}const bF=$('bFs');if(hasFs){if(curBtn==='fish'){bF.textContent='使用中';bF.className='equipped';bF.disabled=true;}else{bF.textContent='装备';bF.className='';bF.disabled=false;}}else{bF.textContent='5000';bF.className='';bF.disabled=count<5000;}const rCost = rLv===0 ? 1000 : Math.floor(1000 * Math.pow(2.2, rLv)); const bR=$('bRb');if(rLv===0){bR.textContent='1000';bR.className='';bR.disabled=count<1000;$('rD').textContent='1000 购买';}else if(rLv<10){bR.textContent=rCost;bR.className='';bR.disabled=count<rCost;$('rD').textContent=`Lv.${rLv} (升级翻倍)`;}else{bR.textContent='满级';bR.className='equipped';bR.disabled=true;$('rD').textContent='已满级';}const fCost=Math.floor(1000*Math.pow(3,fLv-1));const bFg=$('bFg');if(fLv<5){bFg.textContent=fCost;bFg.className='';bFg.disabled=count<fCost;$('fD').textContent=`Lv.${fLv} (升级翻倍)`;}else{bFg.textContent='满级';bFg.className='equipped';bFg.disabled=true;$('fD').textContent='已满级';}}
-$('bDef').onclick=()=>{curBtn='default';updUI();updS();sv();};$('bWd').onclick=()=>{if(hasWd){curBtn='wood';updUI();updS();sv();}else if(count>=2000)shCfm('购买木头','花费 2000 购买木头？',()=>{count-=2000;hasWd=true;curBtn='wood';addClk(0);updUI();updS();});};$('bFs').onclick=()=>{if(hasFs){curBtn='fish';updUI();updS();sv();}else if(count>=5000)shCfm('购买咸鱼','花费 5000 购买咸鱼？',()=>{count-=5000;hasFs=true;curBtn='fish';addClk(0);updUI();updS();});};$('bRb').onclick=()=>{const rCost = rLv===0 ? 1000 : Math.floor(1000 * Math.pow(2.2, rLv));if(rLv===0&&count>=1000)shCfm('购买机器人','花费 1000 购买机器人？',()=>{count-=1000;rLv=1;addClk(0);stR();updUI();updS();});else if(rLv>0&&rLv<10&&count>=rCost)shCfm('升级机器人',`花费 ${rCost} 升级机器人？`,()=>{count-=rCost;rLv++;addClk(0);stR();updUI();updS();});};$('bFg').onclick=()=>{const fCost=Math.floor(1000*Math.pow(3,fLv-1));if(fLv<5&&count>=fCost)shCfm('升级手指',`花费 ${fCost} 升级手指？`,()=>{count-=fCost;fLv++;addClk(0);updUI();updS();});};
-$('szS').oninput=e=>{bSize=parseInt(e.target.value);$('szV').textContent=bSize+' px';updUI();svSt();};$('muteT').onclick=()=>{isMute=!isMute;$('muteT').className='tgl'+(isMute?' on':'');svSt();};$('darkT').onclick=()=>{isDark=!isDark;document.body.classList.toggle('light',!isDark);$('darkT').className='tgl'+(isDark?' on':'');svSt();};
-$('rstB').onclick=()=>{if(count > 0){shCfm('清空数据',`确定要清空所有进度并重置吗？\n当前分数 ${count.toLocaleString()} 将记录在本地排行。`,()=>{const now=new Date();const timeStr=`${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;rankData.push({score:count,date:timeStr,name:playerName});rankData.sort((a,b)=>b.score-a.score);if(rankData.length>5)rankData=rankData.slice(0,5);count=0;curBtn='default';hasWd=false;hasFs=false;rLv=0;fLv=1;clicks=0;if(rTimer)clearInterval(rTimer);cnt.textContent=0;updUI();achs.forEach(a=>a.u=false);renAch();updAchP();sv();});} else {shCfm('清空数据','当前分数为 0，确定要直接重置吗？',()=>{count=0;curBtn='default';hasWd=false;hasFs=false;rLv=0;fLv=1;clicks=0;if(rTimer)clearInterval(rTimer);cnt.textContent=0;updUI();achs.forEach(a=>a.u=false);renAch();updAchP();sv();});}};
-let cfmC=null;function shCfm(t,m,cb){$('cfmT').textContent=t;$('cfmM').textContent=m;cfmC=cb;cfmO.classList.add('show');}$('cfmN').onclick=()=>{cfmO.classList.remove('show');cfmC=null;};$('cfmY').onclick=()=>{if(cfmC)cfmC();cfmO.classList.remove('show');cfmC=null;};
+
+$('shopB').onclick=()=>{sBal.textContent=count;shopO.classList.add('show');updS();if($('t3').classList.contains('active'))renderRank();};
+$('cShop').onclick=()=>shopO.classList.remove('show');
+$('achB').onclick=()=>{renAch();updAchP();achO.classList.add('show');};
+$('cAch').onclick=()=>achO.classList.remove('show');
+$('setB').onclick=()=>{$('szS').value=bSize;$('szV').textContent=bSize+' px';$('muteT').className='tgl'+(isMute?' on':'');$('darkT').className='tgl'+(isDark?' on':'');$('nameInp').value=playerName;setO.classList.add('show');};
+$('cSet').onclick=()=>setO.classList.remove('show');
+$('nameInp').onchange=(e)=>{playerName=e.target.value.trim()||'匿名玩家';sv();};
+
+const tB=document.querySelectorAll('.tab');
+tB.forEach(b=>{
+  b.onclick=()=>{
+    tB.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.con').forEach(c=>c.classList.remove('active'));
+    $(b.dataset.t).classList.add('active');
+    if(b.dataset.t==='t3')renderRank();
+  };
+});
+
+function updS(){
+  const bD=$('bDef');if(curBtn==='default'){bD.textContent='使用中';bD.className='equipped';bD.disabled=true;}else{bD.textContent='装备';bD.className='';bD.disabled=false;}
+  const bW=$('bWd');if(hasWd){if(curBtn==='wood'){bW.textContent='使用中';bW.className='equipped';bW.disabled=true;}else{bW.textContent='装备';bW.className='';bW.disabled=false;}}else{bW.textContent='2000';bW.className='';bW.disabled=count<2000;}
+  const bF=$('bFs');if(hasFs){if(curBtn==='fish'){bF.textContent='使用中';bF.className='equipped';bF.disabled=true;}else{bF.textContent='装备';bF.className='';bF.disabled=false;}}else{bF.textContent='5000';bF.className='';bF.disabled=count<5000;}
+  const rCost = rLv===0 ? 1000 : Math.floor(1000 * Math.pow(2.2, rLv)); const bR=$('bRb');
+  if(rLv===0){bR.textContent='1000';bR.className='';bR.disabled=count<1000;$('rD').textContent='1000 购买';}
+  else if(rLv<10){bR.textContent=rCost;bR.className='';bR.disabled=count<rCost;$('rD').textContent=`Lv.${rLv} (升级翻倍)`;}
+  else{bR.textContent='满级';bR.className='equipped';bR.disabled=true;$('rD').textContent='已满级';}
+  const fCost=Math.floor(1000*Math.pow(3,fLv-1));const bFg=$('bFg');
+  if(fLv<5){bFg.textContent=fCost;bFg.className='';bFg.disabled=count<fCost;$('fD').textContent=`Lv.${fLv} (升级翻倍)`;}
+  else{bFg.textContent='满级';bFg.className='equipped';bFg.disabled=true;$('fD').textContent='已满级';}
+}
+
+$('bDef').onclick=()=>{curBtn='default';updUI();updS();sv();};
+$('bWd').onclick=()=>{if(hasWd){curBtn='wood';updUI();updS();sv();}else if(count>=2000)shCfm('购买木头','花费 2000 购买木头？',()=>{count-=2000;hasWd=true;curBtn='wood';addClk(0);updUI();updS();});};
+$('bFs').onclick=()=>{if(hasFs){curBtn='fish';updUI();updS();sv();}else if(count>=5000)shCfm('购买咸鱼','花费 5000 购买咸鱼？',()=>{count-=5000;hasFs=true;curBtn='fish';addClk(0);updUI();updS();});};
+$('bRb').onclick=()=>{const rCost = rLv===0 ? 1000 : Math.floor(1000 * Math.pow(2.2, rLv));if(rLv===0&&count>=1000)shCfm('购买机器人','花费 1000 购买机器人？',()=>{count-=1000;rLv=1;addClk(0);stR();updUI();updS();});else if(rLv>0&&rLv<10&&count>=rCost)shCfm('升级机器人',`花费 ${rCost} 升级机器人？`,()=>{count-=rCost;rLv++;addClk(0);stR();updUI();updS();});};
+$('bFg').onclick=()=>{const fCost=Math.floor(1000*Math.pow(3,fLv-1));if(fLv<5&&count>=fCost)shCfm('升级手指',`花费 ${fCost} 升级手指？`,()=>{count-=fCost;fLv++;addClk(0);updUI();updS();});};
+
+$('szS').oninput=e=>{bSize=parseInt(e.target.value);$('szV').textContent=bSize+' px';updUI();svSt();};
+$('muteT').onclick=()=>{isMute=!isMute;$('muteT').className='tgl'+(isMute?' on':'');svSt();};
+$('darkT').onclick=()=>{isDark=!isDark;document.body.classList.toggle('light',!isDark);$('darkT').className='tgl'+(isDark?' on':'');svSt();};
+
+// 拦截开发者模式进入排行榜
+$('rstB').onclick=()=>{
+  if (isDevMode) {
+    count=0;curBtn='default';hasWd=false;hasFs=false;rLv=0;fLv=1;clicks=0;
+    if(rTimer)clearInterval(rTimer);
+    cnt.textContent=0;
+    updUI();
+    achs.forEach(a=>a.u=false);
+    renAch();updAchP();sv();
+    shToast("⚠️ 开发者模式已重置，成绩未记录");
+    return;
+  }
+  
+  if(count > 0){
+    shCfm('清空数据',`确定要清空所有进度并重置吗？\n当前分数 ${count.toLocaleString()} 将记录在本地排行。`,()=>{
+      const now=new Date();const timeStr=`${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+      rankData.push({score:count,date:timeStr,name:playerName});
+      rankData.sort((a,b)=>b.score-a.score);if(rankData.length>5)rankData=rankData.slice(0,5);
+      count=0;curBtn='default';hasWd=false;hasFs=false;rLv=0;fLv=1;clicks=0;
+      if(rTimer)clearInterval(rTimer);
+      cnt.textContent=0;updUI();
+      achs.forEach(a=>a.u=false);renAch();updAchP();sv();
+    });
+  } else {
+    shCfm('清空数据','当前分数为 0，确定要直接重置吗？',()=>{
+      count=0;curBtn='default';hasWd=false;hasFs=false;rLv=0;fLv=1;clicks=0;
+      if(rTimer)clearInterval(rTimer);
+      cnt.textContent=0;updUI();
+      achs.forEach(a=>a.u=false);renAch();updAchP();sv();
+    });
+  }
+};
+
+let cfmC=null;
+function shCfm(t,m,cb){$('cfmT').textContent=t;$('cfmM').textContent=m;cfmC=cb;cfmO.classList.add('show');}
+$('cfmN').onclick=()=>{cfmO.classList.remove('show');cfmC=null;};
+$('cfmY').onclick=()=>{if(cfmC)cfmC();cfmO.classList.remove('show');cfmC=null;};
 $('fsB').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();};
 
 // ==========================================
@@ -225,7 +290,6 @@ const prizes = [
   { name: "全套解锁", weight: 2, action: () => { hasWd = true; hasFs = true; curBtn = 'fish'; updUI(); updS(); sv(); shToast("直接解锁木头和咸鱼！"); } }
 ];
 
-// 打开专属页面
 gachaBtn.onclick = () => {
   if (isDrawing) return;
   gachaBal.textContent = count;
@@ -244,7 +308,6 @@ function startGacha() {
   
   count -= GACHA_COST; cnt.textContent = count; gachaBal.textContent = count; sv();
   gachaTimes++; chkAch();
-
   isDrawing = true; 
   gachaStartBtn.disabled = true; 
   gachaStartBtn.textContent = "抽取中...";
@@ -287,7 +350,7 @@ function startGacha() {
   }, 2000);
 }
 
-// 开发者模式
+// 开发者模式触发
 $('nameInp').onclick = () => {
   devTapCount++;
   clearTimeout(devTapTimer);
