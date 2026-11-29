@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<title>解压点击器 - 终极存档版</title>
+<title>解压点击器 - 究极进化版</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='base' cx='35%25' cy='30%25' r='70%25'><stop offset='0%25' stop-color='%23fff2b2'/><stop offset='40%25' stop-color='%23ffd966'/><stop offset='80%25' stop-color='%23f0b34b'/><stop offset='100%25' stop-color='%23c98a3a'/></radialGradient><linearGradient id='metal' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23f5f5f5'/><stop offset='50%25' stop-color='%23a0a0a0'/><stop offset='100%25' stop-color='%23606060'/></linearGradient><filter id='shadow'><feDropShadow dx='0' dy='2' stdDeviation='2' flood-opacity='0.5'/></filter></defs><circle cx='50' cy='50' r='46' fill='url(%23base)' filter='url(%23shadow)'/><circle cx='50' cy='50' r='22' fill='url(%23metal)' stroke='%23555' stroke-width='1.5'/><circle cx='50' cy='50' r='18' fill='%23e8e8e8'/><ellipse cx='42' cy='40' rx='6' ry='4' fill='%23ffffff' opacity='0.9' transform='rotate(-30 42 40)'/></svg>">
 <style>
 :root{--bg:radial-gradient(circle at 50% 30%,#1a1f2f 0%,#0b0e1a 100%);--txt:#fff;--pnl:linear-gradient(160deg,rgba(30,36,56,.95),rgba(20,24,39,.95));--btn:rgba(37,43,64,.8);--card:rgba(255,255,255,.03);--bd:rgba(255,255,255,.08)}
@@ -32,7 +32,10 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
 .float-text{position:fixed;pointer-events:none;z-index:99;font-weight:900;font-size:1.6rem;color:#ffe484;text-shadow:0 2px 10px rgba(255,215,100,.5);transform:translate(-50%,-50%);animation:floatUp .8s cubic-bezier(.2,.8,.3,1) forwards}
 .float-text.wooden{color:#dca464;text-shadow:0 2px 10px rgba(201,148,90,.5)}
 .float-text.fish{color:#88d5f0;text-shadow:0 2px 10px rgba(136,213,240,.5)}
+.float-text.crit{color:#ff4d4d;font-size:2.2rem;text-shadow:0 0 15px #ff0000;z-index:100;}
 @keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}30%{opacity:1;transform:translate(-50%,-80%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+.combo-text{position:fixed;pointer-events:none;z-index:101;font-weight:900;font-size:2rem;color:#ffd966;text-shadow:0 0 20px #ff9f43;transform:translate(-50%,-50%);animation:comboUp .6s ease-out forwards}
+@keyframes comboUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}50%{opacity:1;transform:translate(-50%,-80%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-120%) scale(1)}}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:200;display:flex;justify-content:center;align-items:center;opacity:0;visibility:hidden;transition:.3s}
 .overlay.show{opacity:1;visibility:visible}
 .panel{background:var(--pnl);border-radius:32px;border:1px solid var(--bd);padding:24px;width:90%;max-width:420px;height:480px;display:flex;flex-direction:column;box-shadow:0 30px 60px rgba(0,0,0,.3);color:var(--txt);transform:scale(.95);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -107,11 +110,23 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
 <script>
 let count=0,curBtn='default',hasWd=false,hasFs=false,rLv=0,fLv=1,rTimer=null,clicks=0,isMute=false,isDark=true,bSize=170,playerName="匿名玩家";
 let rankData=[]; 
+let comboCount=0; let comboTimer=null;
 
 const $=id=>document.getElementById(id),btn=$('btn'),cnt=$('cnt'),sBal=$('sBal'),shopO=$('shopO'),cfmO=$('cfmO'),achO=$('achO'),setO=$('setO');
-const achs=[{id:'c1',i:'👶',n:'初来乍到',d:'完成第 1 次点击',u:false},{id:'c100',i:'👏',n:'渐入佳境',d:'累计点击 100 次',u:false},{id:'c10k',i:'👑',n:'点击狂魔',d:'累计点击 10,000 次',u:false},{id:'w',i:'🪵',n:'木匠大师',d:'购买木头按钮',u:false},{id:'f',i:'🐟',n:'咸鱼翻身',d:'购买咸鱼按钮',u:false},{id:'r',i:'🤖',n:'机械飞升',d:'购买机器人',u:false},{id:'mr',i:'🦾',n:'赛博朋克',d:'机器人升到满级(10级)',u:false},{id:'mf',i:'👆️',n:'无影手',d:'手指升到满级',u:false},{id:'sp',i:'⚡',n:'单身手速',d:'1秒内快速点击 5 次',u:false},{id:'ric',i:'💰',n:'家财万贯',d:'总资产达到 100,000',u:false},{id:'combo50',i:'🔥',n:'疯狂连击',d:'连续点击触发高倍率',u:false},{id:'lvl10',i:'🌟',n:'突破极限',d:'机器人和手指总等级达到 10',u:false}];
+const achs=[
+  {id:'c1',i:'👶',n:'初来乍到',d:'完成第 1 次点击',u:false},
+  {id:'c100',i:'👏',n:'渐入佳境',d:'累计点击 100 次',u:false},
+  {id:'c500',i:'🔥',n:'手速狂热',d:'累计点击 500 次',u:false},
+  {id:'crit',i:'⚡',n:'暴击时刻',d:'触发一次暴击',u:false},
+  {id:'combo10',i:'🌪️',n:'连击风暴',d:'触发 10 连击',u:false},
+  {id:'w',i:'🪵',n:'木匠大师',d:'购买木头按钮',u:false},
+  {id:'f',i:'🐟',n:'咸鱼翻身',d:'购买咸鱼按钮',u:false},
+  {id:'r',i:'🤖',n:'机械飞升',d:'购买机器人',u:false},
+  {id:'mr',i:'🦾',n:'赛博朋克',d:'机器人升到满级(10级)',u:false},
+  {id:'mf',i:'👆️',n:'无影手',d:'手指升到满级',u:false},
+  {id:'ric',i:'💰',n:'家财万贯',d:'总资产达到 100,000',u:false}
+];
 
-// === 读取本地存档 ===
 function ld() {
   try {
     const d = JSON.parse(localStorage.getItem('sd_v3') || '{}');
@@ -124,15 +139,13 @@ function ld() {
     if (d.playerName !== undefined) playerName = d.playerName;
     if (d.achs) d.achs.forEach(s => { const a = achs.find(x => x.id === s.id); if (a) a.u = s.u; });
     if (d.rank) rankData = d.rank;
-    
     const st = JSON.parse(localStorage.getItem('st_v3') || '{}');
     if (st.mute !== undefined) isMute = st.mute;
     if (st.dark !== undefined) isDark = st.dark;
     if (st.size !== undefined) bSize = st.size;
-  } catch (e) { console.error("读取存档失败", e); }
+  } catch (e) {}
 }
 
-// === 保存本地存档 ===
 function sv() {
   try {
     localStorage.setItem('sd_v3', JSON.stringify({
@@ -144,18 +157,12 @@ function sv() {
 }
 
 function svSt() {
-  try {
-    localStorage.setItem('st_v3', JSON.stringify({ mute: isMute, dark: isDark, size: bSize }));
-  } catch (e) {}
+  try { localStorage.setItem('st_v3', JSON.stringify({ mute: isMute, dark: isDark, size: bSize })); } catch (e) {}
 }
 
 function renderRank(){
-  const list=$('rankList');
-  list.innerHTML='';
-  if(rankData.length===0){
-    list.innerHTML='<div style="text-align:center;color:#8f99b5;padding:20px;">还没有记录，清空数据重置时会记录成绩</div>';
-    return;
-  }
+  const list=$('rankList'); list.innerHTML='';
+  if(rankData.length===0){ list.innerHTML='<div style="text-align:center;color:#8f99b5;padding:20px;">还没有记录，清空数据重置时会记录成绩</div>'; return; }
   rankData.sort((a,b)=>b.score-a.score);
   rankData.slice(0,5).forEach((r,i)=>{
     const div=document.createElement('div');
@@ -168,40 +175,25 @@ function renderRank(){
 function chkAch(){
   let chg=false;
   const ul=(id)=>{const a=achs.find(x=>x.id===id);if(a&&!a.u){a.u=true;chg=true;shToast(a.n)}};
-  if(clicks>=1)ul('c1');if(clicks>=100)ul('c100');if(clicks>=10000)ul('c10k');
+  if(clicks>=1)ul('c1');if(clicks>=100)ul('c100');if(clicks>=500)ul('c500');
   if(hasWd)ul('w');if(hasFs)ul('f');if(rLv>0)ul('r');if(rLv>=10)ul('mr');
-  if(fLv>=5)ul('mf');if(count>=100000)ul('ric');if(rLv+fLv>=10)ul('lvl10');
+  if(fLv>=5)ul('mf');if(count>=100000)ul('ric');
   if(chg){renAch();updAchP();sv();}
 }
 
 let tTimer;
-function shToast(n){
-  const t=$('toast');
-  $('tName').textContent=n;
-  t.classList.add('show');
-  clearTimeout(tTimer);
-  tTimer=setTimeout(()=>t.classList.remove('show'),2500);
-}
-
+function shToast(n){ const t=$('toast'); $('tName').textContent=n; t.classList.add('show'); clearTimeout(tTimer); tTimer=setTimeout(()=>t.classList.remove('show'),2500); }
 function updAchP(){ const tot=achs.length,ul=achs.filter(a=>a.u).length; $('achP').textContent=`${ul} / ${tot}`; }
-
 function renAch(){
   const c=$('achL'); c.innerHTML='';
   achs.forEach(a=>{
-    const d=document.createElement('div');
-    d.className='ach-i '+(a.u?'on':'');
+    const d=document.createElement('div'); d.className='ach-i '+(a.u?'on':'');
     d.innerHTML=`<div class="ach-ic">${a.u?a.i:'🔒'}</div><div class="ach-in"><div class="ach-n">${a.n}</div><div class="ach-d">${a.d}</div></div>`;
     c.appendChild(d);
   });
 }
 
 let rHist=[];setInterval(()=>{const now=Date.now();rHist=rHist.filter(x=>now-x.t<1000);$('rt').textContent=rHist.reduce((s,x)=>s+x.a,0);},100);
-
-let clkT=[];
-function recClk(){
-  const now=Date.now();clkT.push(now);clkT=clkT.filter(t=>now-t<1000);
-  if(clkT.length>=5){const a=achs.find(x=>x.id==='sp');if(a&&!a.u){a.u=true;shToast(a.n);renAch();updAchP();sv();}}
-}
 
 const aCtx=new(window.AudioContext||window.webkitAudioContext)();
 function playS(t){
@@ -212,23 +204,59 @@ function playS(t){
   else{const buf=aCtx.createBuffer(1,aCtx.sampleRate*.05,aCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=aCtx.createBufferSource();n.buffer=buf;const f=aCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=2000;n.connect(f);f.connect(g);g.gain.setValueAtTime(.5,now);g.gain.exponentialRampToValueAtTime(.001,now+.05);n.start(now);n.stop(now+.05);o.type='triangle';o.frequency.setValueAtTime(300,now);o.frequency.exponentialRampToValueAtTime(60,now+.03);g.gain.setValueAtTime(.2,now);g.gain.exponentialRampToValueAtTime(.001,now+.04);o.start(now);o.stop(now+.04);}
 }
 
-function spawnFloatText(x,y,amount){
+function spawnFloatText(x,y,amount,isCrit){
   const el=document.createElement('div');
   el.className='float-text '+(curBtn==='wood'?'wooden':curBtn==='fish'?'fish':'default');
-  el.textContent='+'+amount;
+  if(isCrit) el.classList.add('crit');
+  el.textContent=(isCrit?'暴击 ':'+')+amount;
   const offsetX=(Math.random()-.5)*40;
   el.style.left=(x+offsetX)+'px';el.style.top=y+'px';
-  document.body.appendChild(el);
-  setTimeout(()=>el.remove(),800);
+  document.body.appendChild(el);setTimeout(()=>el.remove(),800);
+}
+
+function spawnComboText(x,y,combo){
+  const el=document.createElement('div');
+  el.className='combo-text';
+  el.textContent=`${combo} 连击!`;
+  el.style.left=x+'px'; el.style.top=(y-50)+'px';
+  document.body.appendChild(el); setTimeout(()=>el.remove(),600);
 }
 
 function addClk(a,man=false,x,y){
-  count+=a;cnt.textContent=count;
+  let actualA = a;
+  let isCrit = false;
+  
+  if(man){
+    clicks++; 
+    // 暴击判定
+    if(Math.random() < 0.1) {
+      actualA = a * 5;
+      isCrit = true;
+      const critAch = achs.find(x=>x.id==='crit');
+      if(critAch && !critAch.u){critAch.u=true;shToast(critAch.n);renAch();updAchP();}
+    }
+    
+    // 连击判定
+    comboCount++;
+    clearTimeout(comboTimer);
+    comboTimer = setTimeout(()=>{comboCount=0;}, 500);
+    if(comboCount >= 3) {
+      if(x!==undefined&&y!==undefined) spawnComboText(x,y,comboCount);
+      if(comboCount >= 10) {
+        const comboAch = achs.find(x=>x.id==='combo10');
+        if(comboAch && !comboAch.u){comboAch.u=true;shToast(comboAch.n);renAch();updAchP();}
+      }
+    }
+  }
+  
+  count+=actualA;cnt.textContent=count;
   if(shopO.classList.contains('show'))sBal.textContent=count;
-  if(a>0)rHist.push({t:Date.now(),a:a});
-  if(man){clicks++;recClk();if(x!==undefined&&y!==undefined)spawnFloatText(x,y,a);}
-  chkAch();
-  sv(); // 每次点击实时保存进度
+  if(actualA>0)rHist.push({t:Date.now(),a:actualA});
+  
+  if(man && x!==undefined && y!==undefined){
+    spawnFloatText(x,y,actualA,isCrit);
+  }
+  chkAch(); sv();
 }
 
 window.addEventListener('pointerdown',e=>{
@@ -284,16 +312,8 @@ function updS(){
 $('bDef').onclick=()=>{curBtn='default';updUI();updS();sv();};
 $('bWd').onclick=()=>{if(hasWd){curBtn='wood';updUI();updS();sv();}else if(count>=2000)shCfm('购买木头','花费 2000 购买木头？',()=>{count-=2000;hasWd=true;curBtn='wood';addClk(0);updUI();updS();});};
 $('bFs').onclick=()=>{if(hasFs){curBtn='fish';updUI();updS();sv();}else if(count>=5000)shCfm('购买咸鱼','花费 5000 购买咸鱼？',()=>{count-=5000;hasFs=true;curBtn='fish';addClk(0);updUI();updS();});};
-
-$('bRb').onclick=()=>{
-  const rCost = rLv===0 ? 1000 : Math.floor(1000 * Math.pow(2.2, rLv));
-  if(rLv===0&&count>=1000)shCfm('购买机器人','花费 1000 购买机器人？',()=>{count-=1000;rLv=1;addClk(0);stR();updUI();updS();});
-  else if(rLv>0&&rLv<10&&count>=rCost)shCfm('升级机器人',`花费 ${rCost} 升级机器人？`,()=>{count-=rCost;rLv++;addClk(0);stR();updUI();updS();});
-};
-$('bFg').onclick=()=>{
-  const fCost=Math.floor(1000*Math.pow(3,fLv-1));
-  if(fLv<5&&count>=fCost)shCfm('升级手指',`花费 ${fCost} 升级手指？`,()=>{count-=fCost;fLv++;addClk(0);updUI();updS();});
-};
+$('bRb').onclick=()=>{const rCost = rLv===0 ? 1000 : Math.floor(1000 * Math.pow(2.2, rLv));if(rLv===0&&count>=1000)shCfm('购买机器人','花费 1000 购买机器人？',()=>{count-=1000;rLv=1;addClk(0);stR();updUI();updS();});else if(rLv>0&&rLv<10&&count>=rCost)shCfm('升级机器人',`花费 ${rCost} 升级机器人？`,()=>{count-=rCost;rLv++;addClk(0);stR();updUI();updS();});};
+$('bFg').onclick=()=>{const fCost=Math.floor(1000*Math.pow(3,fLv-1));if(fLv<5&&count>=fCost)shCfm('升级手指',`花费 ${fCost} 升级手指？`,()=>{count-=fCost;fLv++;addClk(0);updUI();updS();});};
 
 $('szS').oninput=e=>{bSize=parseInt(e.target.value);$('szV').textContent=bSize+' px';updUI();svSt();};
 $('muteT').onclick=()=>{isMute=!isMute;$('muteT').className='tgl'+(isMute?' on':'');svSt();};
@@ -314,7 +334,7 @@ $('rstB').onclick=()=>{
       updUI();
       achs.forEach(a=>a.u=false);
       renAch();updAchP();
-      sv(); // 重置时保存记录
+      sv();
     });
   } else {
     shCfm('清空数据','当前分数为 0，确定要直接重置吗？',()=>{
@@ -336,14 +356,7 @@ $('cfmY').onclick=()=>{if(cfmC)cfmC();cfmO.classList.remove('show');cfmC=null;};
 
 $('fsB').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();};
 
-// 初始化
-ld();
-if(!isDark) document.body.classList.add('light');
-cnt.textContent = count;
-updUI();
-renAch(); updAchP();
-if(rLv > 0) stR();
-renderRank();
+ld();if(!isDark)document.body.classList.add('light');cnt.textContent=count;updUI();renAch();updAchP();if(rLv>0)stR();renderRank();
 </script>
 </body>
 </html>
