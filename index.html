@@ -144,9 +144,27 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
   .hud-info b{font-size:.85rem}
   .ice-hud .hud-gacha{padding:6px 12px;font-size:.8rem}
 }
+/* 主页样式 */
+.home-screen{position:fixed;inset:0;background:var(--bg);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+.home-screen.hide{opacity:0;visibility:hidden}
+.home-logo{font-size:3.5rem;font-weight:900;color:#ffd966;text-shadow:0 4px 20px rgba(255,215,100,.4);margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}
+.home-desc{color:#b7c0d8;font-size:.95rem;text-align:center;margin-bottom:40px;line-height:1.6}
+.home-desc span{color:#80deea;font-weight:bold}
+.home-start-btn{padding:16px 48px;border-radius:30px;background:linear-gradient(135deg,#4c6ef5,#3b5bdb);color:#fff;font-size:1.2rem;font-weight:900;border:none;cursor:pointer;box-shadow:0 10px 30px rgba(76,110,245,.4);transition:.2s}
+.home-start-btn:active{transform:scale(.95)}
 </style>
 </head>
 <body>
+<!-- 主页 DOM -->
+<div class="home-screen" id="homeScreen">
+  <div class="home-logo">🔘 解压点击器</div>
+  <div class="home-desc">
+    最纯粹的点击体验，享受解压的快感。<br>
+    升级你的装备，挑战 <span>极限冰冰冰</span> 模式吧！
+  </div>
+  <button class="home-start-btn" id="enterGameBtn">进入游戏</button>
+</div>
+
 <div class="toast" id="toast">🏆 成就解锁：<span id="tName"></span></div>
 <div class="mode-tabs">
   <button id="modeNormal" class="active">🔘 经典模式</button>
@@ -315,7 +333,7 @@ function addClk(a,man=false,x,y){
 }
 
 window.addEventListener('pointerdown', e => {
-  if(shopO.classList.contains('show') || cfmO.classList.contains('show') || achO.classList.contains('show') || setO.classList.contains('show') || e.target.closest('.top') || e.target.closest('.gacha-modal') || e.target.closest('.ice-modal') || e.target.closest('.mode-tabs')) return;
+  if(shopO.classList.contains('show') || cfmO.classList.contains('show') || achO.classList.contains('show') || setO.classList.contains('show') || e.target.closest('.top') || e.target.closest('.gacha-modal') || e.target.closest('.ice-modal') || e.target.closest('.mode-tabs') || e.target.closest('.home-screen')) return;
   if(isIceMode){
     if(!iceStarted){ return; }
     if(!iceTimer) return;
@@ -349,6 +367,12 @@ function updUI(){
   if(rLv > 0) $('rB').textContent = `🤖 机器人 Lv.${rLv} (+${Math.pow(2,rLv-1)})`;
   $('fB').textContent = `👆️ 手指 Lv.${fLv} (x${Math.pow(2,fLv-1)})`;
 }
+
+// 主页入场逻辑
+$('enterGameBtn').onclick = () => {
+  $('homeScreen').classList.add('hide');
+  if(aCtx.state === 'suspended') aCtx.resume();
+};
 </script>
 <script>
 function quitIceGame() {
@@ -524,9 +548,193 @@ $('iceGachaStartBtn').onclick = () => {
   }, 1500);
 };
 
-ld();
-if(!isDark) document.body.classList.add('light');
-cnt.textContent = count;
-updUI(); renAch(); updAchP();
-if(rLv > 0) stR();
+$('shopB').onclick = () => { sBal.textContent = count; shopO.classList.add('show'); updS(); if($('t3').classList.contains('active')) renderRank(); };
+$('cShop').onclick = () => shopO.classList.remove('show');
+$('achB').onclick = () => { renAch(); updAchP(); achO.classList.add('show'); };
+$('cAch').onclick = () => achO.classList.remove('show');
+$('setB').onclick = () => { $('szS').value = bSize; $('szV').textContent = bSize + ' px'; $('muteT').className = 'tgl' + (isMute ? ' on' : ''); $('darkT').className = 'tgl' + (isDark ? ' on' : ''); $('nameInp').value = playerName; setO.classList.add('show'); };
+$('cSet').onclick = () => setO.classList.remove('show');
+
+$('saveNameBtn').onclick = () => {
+  playerName = $('nameInp').value.trim() || '匿名玩家';
+  $('nameInp').blur();
+  devTapCount++;
+  clearTimeout(devTapTimer);
+  devTapTimer = setTimeout(() => { devTapCount = 0; }, 1000);
+  if (devTapCount >= 5) {
+    isDevMode = !isDevMode;
+    devTapCount = 0;
+    if (isDevMode) {
+      shToast("🔥 开发者无限模式开启！(排行榜已冻结)");
+      trueDataBackup = { count: count, rLv: rLv, fLv: fLv };
+      $('devTitle').textContent = "⚠️ 开发者模式已激活 ⚠️";
+      $('devDesc').textContent = "无限点击已开启！";
+      $('devModal').classList.add('show');
+    } else {
+      shToast("开发者模式已关闭，数据已还原");
+      count = trueDataBackup.count;
+      rLv = trueDataBackup.rLv;
+      fLv = trueDataBackup.fLv;
+      cnt.textContent = count;
+      updUI(); updS(); sv();
+      $('devTitle').textContent = "✅ 开发者模式已关闭 ✅";
+      $('devDesc').textContent = "数据已还原到正常水平";
+      $('devModal').classList.add('show');
+    }
+  } else {
+    sv();
+    shToast("昵称已修改");
+  }
+};
+$('devClose').onclick = () => { $('devModal').classList.remove('show'); };
+
+function updS() {
+  const bD = $('bDef'); if (curBtn === 'default') { bD.textContent = '使用中'; bD.className = 'equipped'; bD.disabled = true; } else { bD.textContent = '装备'; bD.className = ''; bD.disabled = false; }
+  const bW = $('bWd'); if (hasWd) { if (curBtn === 'wood') { bW.textContent = '使用中'; bW.className = 'equipped'; bW.disabled = true; } else { bW.textContent = '装备'; bW.className = ''; bW.disabled = false; } } else { bW.textContent = '2000'; bW.className = ''; bW.disabled = count < 2000; }
+  const bF = $('bFs'); if (hasFs) { if (curBtn === 'fish') { bF.textContent = '使用中'; bF.className = 'equipped'; bF.disabled = true; } else { bF.textContent = '装备'; bF.className = ''; bF.disabled = false; } } else { bF.textContent = '5000'; bF.className = ''; bF.disabled = count < 5000; }
+  const rCost = rLv === 0 ? 1000 : Math.floor(1000 * Math.pow(2.2, rLv)); const bR = $('bRb');
+  if (rLv === 0) { bR.textContent = '1000'; bR.className = ''; bR.disabled = count < 1000; $('rD').textContent = '1000 购买'; } else if (rLv < 10) { bR.textContent = rCost; bR.className = ''; bR.disabled = count < rCost; $('rD').textContent = `Lv.${rLv} (升级翻倍)`; } else { bR.textContent = '满级'; bR.className = 'equipped'; bR.disabled = true; $('rD').textContent = '已满级'; }
+  const fCost = Math.floor(1000 * Math.pow(3, fLv - 1)); const bFg = $('bFg');
+  if (fLv < 5) { bFg.textContent = fCost; bFg.className = ''; bFg.disabled = count < fCost; $('fD').textContent = `Lv.${fLv} (升级翻倍)`; } else { bFg.textContent = '满级'; bFg.className = 'equipped'; bFg.disabled = true; $('fD').textContent = '已满级'; }
+}
+
+$('bDef').onclick = () => { curBtn = 'default'; updUI(); updS(); sv(); };
+$('bWd').onclick = () => { if (hasWd) { curBtn = 'wood'; updUI(); updS(); sv(); } else if (count >= 2000) shCfm('购买木头', '花费 2000 购买木头？', () => { count -= 2000; hasWd = true; curBtn = 'wood'; addClk(0); updUI(); updS(); }); };
+$('bFs').onclick = () => { if (hasFs) { curBtn = 'fish'; updUI(); updS(); sv(); } else if (count >= 5000) shCfm('购买咸鱼', '花费 5000 购买咸鱼？', () => { count -= 5000; hasFs = true; curBtn = 'fish'; addClk(0); updUI(); updS(); }); };
+$('bRb').onclick = () => { const rCost = rLv === 0 ? 1000 : Math.floor(1000 * Math.pow(2.2, rLv)); if (rLv === 0 && count >= 1000) shCfm('购买机器人', '花费 1000 购买机器人？', () => { count -= 1000; rLv = 1; addClk(0); stR(); updUI(); updS(); }); else if (rLv > 0 && rLv < 10 && count >= rCost) shCfm('升级机器人', `花费 ${rCost} 升级机器人？`, () => { count -= rCost; rLv++; addClk(0); stR(); updUI(); updS(); }); };
+$('bFg').onclick = () => { const fCost = Math.floor(1000 * Math.pow(3, fLv - 1)); if (fLv < 5 && count >= fCost) shCfm('升级手指', `花费 ${fCost} 升级手指？`, () => { count -= fCost; fLv++; addClk(0); updUI(); updS(); }); };
+
+$('szS').oninput = e => { bSize = parseInt(e.target.value); $('szV').textContent = bSize + ' px'; updUI(); svSt(); };
+$('muteT').onclick = () => { isMute = !isMute; $('muteT').className = 'tgl' + (isMute ? ' on' : ''); svSt(); };
+$('darkT').onclick = () => { isDark = !isDark; document.body.classList.toggle('light', !isDark); $('darkT').className = 'tgl' + (isDark ? ' on' : ''); svSt(); };
+
+const tB = document.querySelectorAll('.tab');
+tB.forEach(b => {
+  b.onclick = () => {
+    tB.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.con').forEach(c => c.classList.remove('active'));
+    $(b.dataset.t).classList.add('active');
+    if (b.dataset.t === 't3') renderRank();
+  };
+});
+
+function renderRank() {
+  const list = $('rankList'); list.innerHTML = '';
+  if (rankData.length === 0) { list.innerHTML = '<div style="text-align:center;color:#8f99b5;padding:20px;">还没有记录，清空数据重置时会记录成绩</div>'; return; }
+  rankData.sort((a, b) => b.score - a.score);
+  rankData.slice(0, 5).forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'rank-item ' + (i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '');
+    div.innerHTML = `<div class="r-n">${i + 1}</div><div class="r-name">${r.date} (${r.name})</div><div class="r-score">${r.score.toLocaleString()}</div>`;
+    list.appendChild(div);
+  });
+}
+
+$('rstB').onclick = () => {
+  if (isDevMode) {
+    count = 0; curBtn = 'default'; hasWd = false; hasFs = false; rLv = 0; fLv = 1; clicks = 0;
+    if (rTimer) clearInterval(rTimer);
+    cnt.textContent = 0; 
+    rHist = []; 
+    $('rt').textContent = 0; 
+    updUI();
+    achs.forEach(a => a.u = false); renAch(); updAchP(); sv();
+    trueDataBackup = { count: 0, rLv: 0, fLv: 1 };
+    shToast("⚠️ 开发者模式已重置，成绩未记录");
+    return;
+  }
+  if (count > 0) {
+    shCfm('清空数据', `确定要清空所有进度并重置吗？\n当前分数 ${count.toLocaleString()} 将记录在本地排行。`, () => {
+      const now = new Date(); const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+      rankData.push({ score: count, date: timeStr, name: playerName });
+      rankData.sort((a, b) => b.score - a.score); if (rankData.length > 5) rankData = rankData.slice(0, 5);
+      count = 0; curBtn = 'default'; hasWd = false; hasFs = false; rLv = 0; fLv = 1; clicks = 0;
+      if (rTimer) clearInterval(rTimer);
+      cnt.textContent = 0; 
+      rHist = []; 
+      $('rt').textContent = 0; 
+      updUI();
+      achs.forEach(a => a.u = false); renAch(); updAchP(); sv();
+    });
+  } else {
+    shCfm('清空数据', '当前分数为 0，确定要直接重置吗？', () => {
+      count = 0; curBtn = 'default'; hasWd = false; hasFs = false; rLv = 0; fLv = 1; clicks = 0;
+      if (rTimer) clearInterval(rTimer);
+      cnt.textContent = 0; 
+      rHist = []; 
+      $('rt').textContent = 0; 
+      updUI();
+      achs.forEach(a => a.u = false); renAch(); updAchP(); sv();
+    });
+  }
+};
+
+let cfmC = null;
+function shCfm(t, m, cb) { $('cfmT').textContent = t; $('cfmM').textContent = m; cfmC = cb; cfmO.classList.add('show'); }
+$('cfmN').onclick = () => { cfmO.classList.remove('show'); cfmC = null; };
+$('cfmY').onclick = () => { if (cfmC) cfmC(); cfmO.classList.remove('show'); cfmC = null; };
+
+$('fsB').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen(); };
+
+const GACHA_COST = 5000;
+let isDrawing = false;
+const gachaBtn = $('gachaBtn'), gachaModal = $('gachaModal'), slotItem = $('slotItem'), gachaStartBtn = $('gachaStartBtn'), gachaClose = $('gachaClose'), gachaBal = $('gachaBal');
+const prizes = [
+  { name: "谢谢参与", weight: 30, action: () => { shToast("下次一定中！"); } },
+  { name: "小赚一笔", weight: 20, action: () => { addClk(10000); shToast("获得 10,000 积分！"); } },
+  { name: "暴富", weight: 10, action: () => { addClk(50000); shToast("获得 50,000 积分！"); } },
+  { name: "手指满级", weight: 5, action: () => { fLv = 5; updUI(); updS(); shToast("手指直接满级！"); } },
+  { name: "机器人满级", weight: 3, action: () => { rLv = 10; stR(); updUI(); updS(); shToast("机器人直接满级！"); } },
+  { name: "极速连点", weight: 15, action: () => { for (let i = 0; i < 10; i++) setTimeout(() => { addClk(Math.pow(2, fLv - 1), true, window.innerWidth / 2, window.innerHeight / 2); }, i * 50); shToast("获得 10 次极速连点！"); } },
+  { name: "积分翻倍", weight: 10, action: () => { count *= 2; cnt.textContent = count; sv(); shToast("当前积分翻倍！"); } },
+  { name: "全套解锁", weight: 2, action: () => { hasWd = true; hasFs = true; curBtn = 'fish'; updUI(); updS(); sv(); shToast("直接解锁木头和咸鱼！"); } }
+];
+
+gachaBtn.onclick = () => {
+  if (isDrawing) return;
+  gachaBal.textContent = count;
+  gachaModal.classList.add('show');
+  slotItem.textContent = "准备";
+  gachaStartBtn.disabled = count < GACHA_COST;
+  gachaStartBtn.textContent = count < GACHA_COST ? "积分不足" : "开始抽奖 (5000 积分)";
+  gachaStartBtn.onclick = startGacha;
+};
+gachaClose.onclick = () => { gachaModal.classList.remove('show'); };
+
+function startGacha() {
+  if (isDrawing) return;
+  if (count < GACHA_COST) { shToast("请赚够5000点击数再来抽奖"); return; }
+  count -= GACHA_COST; cnt.textContent = count; gachaBal.textContent = count; sv();
+  gachaTimes++; chkAch();
+  isDrawing = true;
+  gachaStartBtn.disabled = true;
+  gachaStartBtn.textContent = "抽取中...";
+  const tickAudio = setInterval(() => { if (!isMute && aCtx.state === 'running') { const osc = aCtx.createOscillator(); const gain = aCtx.createGain(); osc.type = 'square'; osc.frequency.setValueAtTime(800, aCtx.currentTime); gain.gain.setValueAtTime(0.05, aCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, aCtx.currentTime + 0.05); osc.connect(gain); gain.connect(aCtx.destination); osc.start(); osc.stop(aCtx.currentTime + 0.05); } }, 100);
+  const spinInterval = setInterval(() => { const randomTemp = prizes[Math.floor(Math.random() * prizes.length)]; slotItem.textContent = randomTemp.name; }, 80);
+  setTimeout(() => {
+    clearInterval(spinInterval);
+    clearInterval(tickAudio);
+    let totalWeight = prizes.reduce((sum, p) => sum + p.weight, 0);
+    let random = Math.random() * totalWeight;
+    let selectedPrize = prizes[0];
+    for (let p of prizes) { if (random < p.weight) { selectedPrize = p; break; } random -= p.weight; }
+    slotItem.textContent = selectedPrize.name;
+    if (selectedPrize.name === "谢谢参与") {
+      const thanksAch = achs.find(x => x.id === 'thanks');
+      if (thanksAch && !thanksAch.u) { thanksAch.u = true; shToast("🏆 成就解锁: " + thanksAch.n); renAch(); updAchP(); }
+    }
+    if (!isMute && aCtx.state === 'running') { const osc = aCtx.createOscillator(); const gain = aCtx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(400, aCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(800, aCtx.currentTime + 0.3); gain.gain.setValueAtTime(0.2, aCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, aCtx.currentTime + 0.5); osc.connect(gain); gain.connect(aCtx.destination); osc.start(); osc.stop(aCtx.currentTime + 0.5); }
+    selectedPrize.action();
+    gachaStartBtn.textContent = "收下奖励并返回";
+    gachaStartBtn.disabled = false;
+    gachaStartBtn.onclick = () => {
+      gachaModal.classList.remove('show');
+      isDrawing = false;
+      gachaStartBtn.onclick = startGacha;
+    };
+  }, 2000);
+}
 </script>
+</body>
+</html>
