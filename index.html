@@ -144,7 +144,6 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
   .hud-info b{font-size:.85rem}
   .ice-hud .hud-gacha{padding:6px 12px;font-size:.8rem}
 }
-/* 主页样式 */
 .home-screen{position:fixed;inset:0;background:var(--bg);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
 .home-screen.hide{opacity:0;visibility:hidden}
 .home-logo{font-size:3.5rem;font-weight:900;color:#ffd966;text-shadow:0 4px 20px rgba(255,215,100,.4);margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}
@@ -155,7 +154,6 @@ body{display:flex;justify-content:center;align-items:center;background:var(--bg)
 </style>
 </head>
 <body>
-<!-- 主页 DOM -->
 <div class="home-screen" id="homeScreen">
   <div class="home-logo">🔘 解压点击器</div>
   <div class="home-desc">
@@ -368,7 +366,6 @@ function updUI(){
   $('fB').textContent = `👆️ 手指 Lv.${fLv} (x${Math.pow(2,fLv-1)})`;
 }
 
-// 主页入场逻辑
 $('enterGameBtn').onclick = () => {
   $('homeScreen').classList.add('hide');
   if(aCtx.state === 'suspended') aCtx.resume();
@@ -576,6 +573,12 @@ $('saveNameBtn').onclick = () => {
       rLv = trueDataBackup.rLv;
       fLv = trueDataBackup.fLv;
       cnt.textContent = count;
+      
+      // 新增：强制刷新定时器，防止满级机器人暗自产出
+      if (rTimer) clearInterval(rTimer); 
+      stR(); 
+      // -------------------------
+
       updUI(); updS(); sv();
       $('devTitle').textContent = "✅ 开发者模式已关闭 ✅";
       $('devDesc').textContent = "数据已还原到正常水平";
