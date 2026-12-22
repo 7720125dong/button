@@ -687,5 +687,47 @@ async function autoCheckRank(){
 }
 setTimeout(autoCheckRank, 1500);
 </script>
+<!-- ===== 护眼提醒：连续用眼 30 分钟 ===== -->
+<style>
+#eyeTip{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;
+  background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#eyeTip.show{display:flex}
+#eyeCard{width:100%;max-width:320px;padding:22px 20px 16px;border-radius:20px;text-align:center;color:#fff;
+  background:linear-gradient(180deg,#48d17c,#1f9a52);
+  box-shadow:0 18px 44px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.45);animation:eyeIn .28s ease}
+@keyframes eyeIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+#eyeCard h3{margin:0 0 9px;font-size:1rem;letter-spacing:.3px}
+#eyeCard p{margin:0 0 16px;font-size:.84rem;line-height:1.65;opacity:.96}
+#eyeOk{width:100%;padding:11px;border:none;border-radius:12px;background:#fff;color:#1c8b49;
+  font-size:.9rem;font-weight:800;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.16)}
+#eyeOk:active{transform:scale(.98)}
+</style>
+<div id="eyeTip"><div id="eyeCard">
+  <h3>🌿 老谢提醒你</h3>
+  <p>你已经连续用眼 30 分钟，眺望一下远方</p>
+  <button id="eyeOk">我知道了</button>
+</div></div>
+<script>
+(function(){
+  var LIMIT = 30 * 60, used = 0, open = false;
+  var tip = document.getElementById('eyeTip');
+  function show(){
+    if (open) return;
+    open = true; used = 0; tip.classList.add('show');
+  }
+  function hide(){ open = false; tip.classList.remove('show'); }
+  window.showEyeTip = show;
+  document.getElementById('eyeOk').onclick = hide;
+  setInterval(function(){
+    if (open) return;
+    if (document.visibilityState === 'hidden') return;
+    if (document.getElementById('eyeTip').classList.contains('show')) return;
+    used++;
+    if (used >= LIMIT) show();
+  }, 1000);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) used = 0; });
+})();
+</script>
 </body>
+
 </html>
