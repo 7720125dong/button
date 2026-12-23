@@ -203,7 +203,7 @@ body.light .home-desc span{color:#00838f}
   <div class="home-logo">🔘 解压点击器</div>
   <div class="home-desc">最纯粹的点击体验，享受解压的快感。<br>升级你的装备，挑战 <span>极限冰冰冰</span> 模式吧！</div>
   <button class="home-start-btn" id="enterGameBtn">进入游戏</button>
-  <button class="home-news-btn" id="newsBtn"><span class="dot"></span>📢 更新公告 · V3.1</button>
+  <button class="home-news-btn" id="newsBtn"><span class="dot"></span>📢 更新公告 · V3.2</button>
 </div>
 <div class="toast" id="toast">🏆 成就解锁：<span id="tName"></span></div>
 <div class="mode-tabs">
@@ -291,7 +291,7 @@ body.light .home-desc span{color:#00838f}
       <div class="set-i"><div><div class="set-t">按钮大小</div><div class="set-d">调整主按钮尺寸</div></div><div class="slide"><input type="range" id="szS" min="100" max="260" value="170"><span id="szV" style="font-size:.7rem;color:var(--accent)">170 px</span></div></div>
       <div class="set-i"><div><div class="set-t">静音模式</div><div class="set-d">关闭所有音效</div></div><div class="tgl" id="muteT"></div></div>
       <div class="set-i"><div><div class="set-t">暗色模式</div><div class="set-d">深色/浅色主题</div></div><div class="tgl on" id="darkT"></div></div>
-      <div class="set-i"><div><div class="set-t">当前版本</div><div class="set-d">解压点击器 V3.1</div></div><span style="background:linear-gradient(180deg,#fff3b0,#ffd700 40%,#e6a700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:.95rem;">V3.1</span></div>
+      <div class="set-i"><div><div class="set-t">当前版本</div><div class="set-d">解压点击器 V3.2</div></div><span style="background:linear-gradient(180deg,#fff3b0,#ffd700 40%,#e6a700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:.95rem;">V3.2</span></div>
       <div class="set-i"><div><div class="set-t">清空数据</div><div class="set-d">重置游戏并上传云端成绩</div></div><button class="danger" id="rstB">重置</button></div>
     </div>
     <button class="close" id="cSet">完成</button>
@@ -300,10 +300,10 @@ body.light .home-desc span{color:#00838f}
 <div class="overlay" id="cfmO"><div class="panel confirm"><h3 id="cfmT">确认</h3><p id="cfmM"></p><div class="act"><button class="no" id="cfmN">取消</button><button class="yes" id="cfmY">确认</button></div></div></div>
 <div class="overlay" id="newsO" style="z-index:9500;">
   <div class="panel">
-    <div class="ach-h" style="flex-shrink:0;"><span>📢 更新公告</span><span class="ach-p">V3.1</span></div>
+    <div class="ach-h" style="flex-shrink:0;"><span>📢 更新公告</span><span class="ach-p">V3.2</span></div>
     <div class="news-list">
       <div class="news-v">
-        <div class="news-tag"><span>V3.1 更新</span><span>2026-12-23</span></div>
+        <div class="news-tag"><span>V3.2 更新</span><span>2026-12-23</span></div>
         <ul>
           <li>☁️ 云存档账号：注册昵称 + 口令，换手机也能接着玩</li>
           <li>🔐 口令只存哈希，云端看不到你的原口令</li>
@@ -311,6 +311,7 @@ body.light .home-desc span{color:#00838f}
           <li>📵 同一台设备每天最多注册 3 个账号</li>
           <li>🏅 同一台设备每天只能有一个昵称上榜</li>
           <li>📢 进入主页自动弹出更新公告，关掉后当天不再弹，也能点主页按钮再看</li>
+          <li>🛡 开发者模式中禁止上传云端存档、成绩也不上榜（上传按钮自动置灰）</li>
         </ul>
       </div>
       <div class="news-v old">
@@ -1161,7 +1162,7 @@ function acctBindInput(el, forceEndOnClick){
 
 // ================= 更新公告（主页入口，红点提示未读） =================
 const NEWS_SEEN = 'tapNewsSeen_v2';
-const NEWS_VER = '3.1';
+const NEWS_VER = '3.2';
 function newsDay(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function newsSeenToday(){
   try { return localStorage.getItem(NEWS_SEEN) === NEWS_VER + '_' + newsDay(); } catch (e) { return false; }
