@@ -721,7 +721,7 @@ function devRestoreSnap(){
   return true;
 }
 
-$('saveNameBtn').onclick=()=>{playerName=$('nameInp').value.trim()||'匿名玩家';$('nameInp').blur();devTapCount++;clearTimeout(devTapTimer);devTapTimer=setTimeout(()=>{devTapCount=0;},1000);if(devTapCount>=5){isDevMode=!isDevMode;devTapCount=0;if(isDevMode){shToast("🔥 开发者无限模式开启！");devUsed=true;trueDataBackup={count:count,rLv:rLv,fLv:fLv};devSaveSnap();sv();$('devTitle').textContent="⚠️ 开发者模式已激活 ⚠️";$('devDesc').textContent="无限点击已开启！";$('devModal').classList.add('show');}else{shToast("开发者模式已关闭");devUsed=false;if(!devRestoreSnap()){count=trueDataBackup.count;rLv=trueDataBackup.rLv;fLv=trueDataBackup.fLv;cnt.textContent=fmtNum(count);if(rTimer)clearInterval(rTimer);stR();updUI();updS();sv();devClearSnap();}$('devTitle').textContent="✅ 开发者模式已关闭 ✅";$('devDesc').textContent="数据已还原";$('devModal').classList.add('show');}}else{sv();shToast("昵称已修改");}};
+$('saveNameBtn').onclick=()=>{playerName=$('nameInp').value.trim()||'匿名玩家';$('nameInp').blur();devTapCount++;clearTimeout(devTapTimer);devTapTimer=setTimeout(()=>{devTapCount=0;},1000);if(devTapCount>=5){isDevMode=!isDevMode;devTapCount=0;if(isDevMode){shToast("🔥 开发者无限模式开启！");devUsed=true;trueDataBackup={count:count,rLv:rLv,fLv:fLv};devSaveSnap();sv();acctPaint();$('devTitle').textContent="⚠️ 开发者模式已激活 ⚠️";$('devDesc').textContent="无限点击已开启！";$('devModal').classList.add('show');}else{shToast("开发者模式已关闭");devUsed=false;if(!devRestoreSnap()){count=trueDataBackup.count;rLv=trueDataBackup.rLv;fLv=trueDataBackup.fLv;cnt.textContent=fmtNum(count);if(rTimer)clearInterval(rTimer);stR();updUI();updS();sv();devClearSnap();}$('devTitle').textContent="✅ 开发者模式已关闭 ✅";acctPaint();$('devDesc').textContent="数据已还原";$('devModal').classList.add('show');}}else{sv();shToast("昵称已修改");}};
 $('devClose').onclick=()=>{$('devModal').classList.remove('show');};
 
 function updS(){const bD=$('bDef');if(curBtn==='default'){bD.textContent='使用中';bD.className='equipped';bD.disabled=true;}else{bD.textContent='装备';bD.className='';bD.disabled=false;}const bW=$('bWd');if(hasWd){if(curBtn==='wood'){bW.textContent='使用中';bW.className='equipped';bW.disabled=true;}else{bW.textContent='装备';bW.className='';bW.disabled=false;}}else{bW.textContent='2000';bW.className='';bW.disabled=count<2000;}const bF=$('bFs');if(hasFs){if(curBtn==='fish'){bF.textContent='使用中';bF.className='equipped';bF.disabled=true;}else{bF.textContent='装备';bF.className='';bF.disabled=false;}}else{bF.textContent='5000';bF.className='';bF.disabled=count<5000;}const rCost=rLv===0?1000:Math.floor(1000*Math.pow(2.2,rLv));const bR=$('bRb');if(rLv===0){bR.textContent='1000';bR.className='';bR.disabled=count<1000;$('rD').textContent='1000 购买';}else if(rLv<10){bR.textContent=rCost;bR.className='';bR.disabled=count<rCost;$('rD').textContent=`Lv.${rLv} (升级翻倍)`;}else{bR.textContent='满级';bR.className='equipped';bR.disabled=true;$('rD').textContent='已满级';}const fCost=Math.floor(1000*Math.pow(3,fLv-1));const bFg=$('bFg');if(fLv<5){bFg.textContent=fCost;bFg.className='';bFg.disabled=count<fCost;$('fD').textContent=`Lv.${fLv} (升级翻倍)`;}else{bFg.textContent='满级';bFg.className='equipped';bFg.disabled=true;$('fD').textContent='已满级';}}
@@ -961,6 +961,20 @@ function acctLoadSession(){
   } catch (e) {}
 }
 function acctPaint(){
+  // 开发者模式：上传按钮置灰，提示成绩与存档都不许上传
+  var devLock = isDevMode || devUsed;
+  var upB = $('acctUp');
+  if (upB){
+    upB.disabled = false;
+    upB.style.opacity = devLock ? '.45' : '1';
+    upB.style.cursor = devLock ? 'not-allowed' : 'pointer';
+    upB.setAttribute('aria-disabled', devLock ? 'true' : 'false');
+    upB.title = devLock ? '开发者模式中不能上传存档' : '立即上传存档';
+  }
+  if (devLock){
+    acctSetTip('⚠️ 开发者模式中：存档不能上传，成绩也不上榜');
+    return;
+  }
   if (acctSession){
     const left = Math.max(0, ACCT_UP_MAX - acctUpCount());
     acctSetTip(left > 0
@@ -1043,6 +1057,12 @@ async function acctLogin(){
 
 async function acctUpload(manual){
   if (acctBusy) return;
+  // 开发者模式下的进度是改出来的，绝不允许写进云端存档
+  if (isDevMode || devUsed) {
+    acctPaint();
+    shToast('⚠️ 开发者模式中不能上传存档');
+    return;
+  }
   if (!acctSession) { if (manual) shToast('先注册或登录'); return; }
   if (!manual && acctUpCount() >= ACCT_UP_MAX) { acctPaint(); return; }
   acctBusy = true;
