@@ -399,12 +399,38 @@ const fullScreenChange=()=>{const isFs=document.fullscreenElement||document.webk
 (function(){const fpsDiv=document.createElement('div');fpsDiv.id='fpsDisplay';fpsDiv.style.cssText='position:fixed;bottom:12px;left:12px;font-size:11px;font-weight:bold;font-family:monospace;z-index:99999;pointer-events:none;opacity:0.6;transition:color 0.3s;';fpsDiv.textContent='FPS: 60';fpsDiv.style.color=document.body.classList.contains('light')?'#334e68':'#ffffff';document.body.appendChild(fpsDiv);let lastTime=performance.now(),frames=0;function updateFps(){const now=performance.now();frames++;if(now-lastTime>=1000){const fps=Math.round((frames*1000)/(now-lastTime));fpsDiv.textContent=`FPS: ${fps}`;if(fps<30){fpsDiv.style.color='#ff4d4d';}else{fpsDiv.style.color=document.body.classList.contains('light')?'#334e68':'#ffffff';}frames=0;lastTime=now;}requestAnimationFrame(updateFps);}requestAnimationFrame(updateFps);window.addEventListener('deviceorientation',(e)=>{if(isIceMode)return;if(e.gamma===null||e.beta===null)return;let moveX=Math.max(-30,Math.min(30,e.gamma*1.5));let moveY=Math.max(-30,Math.min(30,(e.beta-45)*1.5));document.body.style.backgroundPosition=`calc(50% + ${moveX}px) calc(30% + ${moveY}px)`;});const observer=new MutationObserver(()=>{const currentFps=parseInt(fpsDiv.textContent.replace('FPS: ',''));if(currentFps>=30){fpsDiv.style.color=document.body.classList.contains('light')?'#334e68':'#ffffff';}});observer.observe(document.body,{attributes:true});const enterBtn=document.getElementById('enterGameBtn');if(enterBtn){enterBtn.addEventListener('click',()=>{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(p=>{}).catch(err=>{});}});}})();
 </script>
 <script>
-// ================= 云排行榜（MantleDB 已认领空间） =================
-// 国内网络到不了 Cloudflare Workers，所以读写都直接打 MantleDB
-// 空间已认领：读公开免密钥，写要带 X-Mantle-Key（密钥在下方，源码可见）
+// ================= 云排行榜（Supabase） =================
+// 直连 Supabase REST，前端只带 publishable 公钥
 // 分数一律存「数字字符串」，比较用长度+字典序，绕开 JS 2^53 精度丢失
-const RANK_BOARD = 'https://mantledb.sh/v2/rank-772012599-live/board';
-const RANK_KEY = 'b39cfada84df9253ad5fe59fb99771a9236965fec798d6fcf911492015ceed04';
+  var SB_URL='https://dslqpzieiwnhfjoibsex.supabase.co', SB_KEY='sb_publishable_nVMbGDOn_Xz2IDwvI5VWRw_WooAJGsP', SB_TB=SB_URL+'/rest/v1/leaderboard', GAME='tap';
+  var __seen={};
+  function sbHeaders(extra){var h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};if(extra)for(var k in extra)h[k]=extra[k];return h}
+  async function rankCloudGet(){
+    var u=SB_TB+'?game_type=eq.'+GAME+'&select=nickname,score,created_at,nonce&order=score.desc&limit='+RANK_KEEP;
+    var r=await fetch(u,{headers:sbHeaders(),cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var rows=await r.json();
+    __seen={};
+    var out=[];
+    for(var i=0;i<rows.length;i++){
+      var x=rows[i];var nc=String(x.nonce||'');__seen[nc]=1;
+      out.push({name:String(x.nickname||'匿名玩家'),score:String(x.score),ts:Date.parse(x.created_at)||0,nonce:nc});
+    }
+    return out;
+  }
+  async function rankCloudSet(list){
+    // 只提交库里还没有的记录（按 nonce 去重），不再整份覆盖
+    var body=[];
+    for(var i=0;i<list.length;i++){
+      var r=list[i];var nc=String(r.nonce||'');
+      if(!nc||__seen[nc])continue;
+      __seen[nc]=1;
+      body.push({game_type:GAME,nickname:r.name,score:String(r.score),nonce:nc});
+    }
+    if(!body.length)return;
+    var res=await fetch(SB_TB+'?on_conflict=nonce',{method:'POST',headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(body)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+  }
 const RANK_LOCAL_KEY = 'rank_local_v3';   // 本机兜底榜
 const RANK_KEEP = 50;                     // 榜单最多留 50 条，超出直接丢弃
 const RANK_SHOW = 50;                     // 界面显示全部（最多 50 条），列表可滚动
@@ -472,30 +498,6 @@ function fmtDate(ts) {
   if (isNaN(d.getTime())) return '';
   const p = function (n) { return String(n).padStart(2, '0'); };
   return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-}
-
-// 读云端整份榜单
-async function rankCloudGet() {
-  const res = await fetch(RANK_BOARD + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const d = await res.json();
-  return rankClean((d && d.list) || []);
-}
-// 整份写回（已认领空间，必须带密钥）
-async function rankCloudSet(list) {
-  const body = {
-    version: 2,
-    limit: RANK_KEEP,
-    list: list,
-    updated: new Date().toISOString()
-  };
-  const res = await fetch(RANK_BOARD, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Mantle-Key': RANK_KEY },
-    body: JSON.stringify(body)
-  });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  return true;
 }
 
 const RANK_TITLES = ['解压之神', '点击宗师', '手感大师'];
