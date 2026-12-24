@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>解压点击器</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='b' cx='35%25' cy='30%25' r='70%25'><stop offset='0%25' stop-color='%23fff2b2'/><stop offset='40%25' stop-color='%23ffd966'/><stop offset='80%25' stop-color='%23f0b34b'/><stop offset='100%25' stop-color='%23c98a3a'/></radialGradient><linearGradient id='m' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23f5f5f5'/><stop offset='50%25' stop-color='%23a0a0a0'/><stop offset='100%25' stop-color='%23606060'/></linearGradient></defs><circle cx='50' cy='50' r='46' fill='url(%23b)'/><circle cx='50' cy='50' r='22' fill='url(%23m)' stroke='%23555' stroke-width='1.5'/><circle cx='50' cy='50' r='18' fill='%23e8e8e8'/><ellipse cx='42' cy='40' rx='6' ry='4' fill='%23fff' opacity='0.9' transform='rotate(-30 42 40)'/></svg>">
+<style>
+:root{--bg:radial-gradient(circle at 50% 30%,#1a1f2f 0%,#0b0e1a 100%);--txt:#fff;--pnl:linear-gradient(160deg,rgba(30,36,56,.95),rgba(20,24,39,.95));--btn:rgba(37,43,64,.8);--card:rgba(255,255,255,.03);--bd:rgba(255,255,255,.08);--accent:#ffd966;--sub:#9aa4bf;--scroll:rgba(255,255,255,.15)}
+body.light{--bg:radial-gradient(circle at 50% 30%,#eef2f6 0%,#d1d9e6 100%);--txt:#2d3748;--pnl:linear-gradient(160deg,rgba(255,255,255,.95),rgba(240,244,248,.95));--btn:rgba(255,255,255,.7);--card:rgba(0,0,0,.02);--bd:rgba(0,0,0,.08);--accent:#3b5bdb;--sub:#64748b;--scroll:rgba(0,0,0,.15)}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden}
+body{display:flex;justify-content:center;align-items:center;background:var(--bg);color:var(--txt);font-family:-apple-system,sans-serif;touch-action:manipulation;cursor:pointer;transition:background .3s;position:relative}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:4px}
+.main{display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none;z-index:10}
+.bubble{width:170px;height:170px;border-radius:50%;background:linear-gradient(135deg,#ffe484,#f0b34b);box-shadow:0 15px 35px rgba(0,0,0,.15),0 0 0 6px rgba(255,215,100,.15),inset 0 -8px 15px rgba(0,0,0,.15),inset 0 8px 15px rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-size:4rem;color:#2d1f00;pointer-events:auto;transition:transform .1s,width .2s,height .2s}
+.bubble:active{transform:scale(.92)}
+.bubble.wooden{background:linear-gradient(135deg,#dca464,#8a5a2b);color:#3d2200}
+.bubble.fish{background:linear-gradient(135deg,#88d5f0,#3a9bc0);color:#003344}
+.bubble.ice{background:linear-gradient(135deg,#e0f7fa,#80deea);color:#003344;box-shadow:0 15px 35px rgba(0,0,0,.15),0 0 0 6px rgba(128,222,234,.25),inset 0 -8px 15px rgba(0,0,0,.1),inset 0 8px 15px rgba(255,255,255,.9)}
+.info{text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:6px}
+.count{font-size:1.6rem;font-weight:800;color:var(--accent)}
+.rate{font-size:.8rem;font-weight:600;color:#6bd4ff;background:rgba(107,212,255,.1);border:1px solid rgba(107,212,255,.2);padding:3px 12px;border-radius:20px;align-self:center}
+body.light .rate{color:#00838f;background:rgba(0,188,212,.1);border-color:rgba(0,188,212,.2)}
+.status{display:flex;gap:6px;justify-content:center;margin-top:2px;flex-wrap:wrap}
+.badge{font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:20px}
+.badge.robot{color:#6bd4ff;background:rgba(60,180,255,.1);border:1px solid rgba(60,180,255,.2);display:none}
+.badge.finger{color:#ffb86c;background:rgba(255,150,50,.1);border:1px solid rgba(255,150,50,.2)}
+body.light .badge.robot{color:#3b5bdb;background:rgba(59,91,219,.1);border-color:rgba(59,91,219,.2)}
+body.light .badge.finger{color:#d97706;background:rgba(217,119,6,.1);border-color:rgba(217,119,6,.2)}
+.top{position:fixed;top:12px;right:12px;display:flex;gap:6px;z-index:100;pointer-events:auto}
+.top button{width:38px;height:38px;border-radius:19px;border:1px solid var(--bd);background:var(--btn);backdrop-filter:blur(10px);color:var(--accent);font-size:1.1rem;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.08);transition:all .15s;display:flex;justify-content:center;align-items:center}
+.top button:active{transform:scale(.85);opacity:.7}
+.mode-tabs{position:fixed;top:12px;left:12px;display:flex;gap:6px;z-index:100;pointer-events:auto}
+.mode-tabs button{padding:6px 12px;border-radius:16px;border:1px solid var(--bd);background:var(--btn);color:var(--txt);font-weight:bold;font-size:.75rem;cursor:pointer;transition:all .2s;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.mode-tabs button:active{transform:scale(.95)}
+.mode-tabs button.active{background:linear-gradient(135deg,#4c6ef5,#3b5bdb);color:#fff;border-color:transparent;box-shadow:0 4px 15px rgba(76,110,245,.3)}
+.mode-tabs button.ice-active{background:linear-gradient(135deg,#00bcd4,#00838f);color:#fff;border-color:transparent;box-shadow:0 4px 15px rgba(0,188,212,.3)}
+.ripple{position:fixed;border-radius:50%;pointer-events:none;z-index:5;transform:translate(-50%,-50%);animation:exp .7s cubic-bezier(.1,.8,.3,1) forwards}
+.ripple.default{border:3px solid #ffe484}.ripple.wooden{border:3px solid #c9945a}.ripple.fish{border:3px solid #88d5f0}.ripple.ice{border:3px solid #80deea}
+@keyframes exp{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(3)}}
+.float-text{position:fixed;pointer-events:none;z-index:99;font-weight:900;font-size:1.4rem;color:#ffe484;text-shadow:0 2px 8px rgba(255,215,100,.5);transform:translate(-50%,-50%);animation:floatUp .8s cubic-bezier(.2,.8,.3,1) forwards}
+.float-text.wooden{color:#dca464;text-shadow:0 2px 8px rgba(201,148,90,.5)}.float-text.fish{color:#88d5f0;text-shadow:0 2px 8px rgba(136,213,240,.5)}.float-text.ice{color:#e0f7fa;text-shadow:0 2px 8px rgba(128,222,234,.8)}.float-text.crit{color:#ff4d4d;font-size:2rem;text-shadow:0 0 12px #ff0000;z-index:100}
+@keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}30%{opacity:1;transform:translate(-50%,-80%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+.combo-text{position:fixed;pointer-events:none;z-index:101;font-weight:900;font-size:1.8rem;color:#ffd966;text-shadow:0 0 15px #ff9f43;transform:translate(-50%,-50%);animation:comboUp .6s ease-out forwards}
+@keyframes comboUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}50%{opacity:1;transform:translate(-50%,-80%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-120%) scale(1)}}
+.gacha-modal,.ice-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:16px}
+.gacha-modal.show,.ice-modal.show{opacity:1;visibility:visible}
+.gacha-panel,.ice-panel,.panel{background:var(--pnl);border-radius:24px;border:1px solid var(--bd);padding:16px;width:100%;max-width:380px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 25px 50px rgba(0,0,0,.4);color:var(--txt);transform:translateY(15px) scale(.95);opacity:0;transition:all .3s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.gacha-modal.show .gacha-panel,.ice-modal.show .ice-panel,.overlay.show .panel{transform:translateY(0) scale(1);opacity:1}
+.gacha-panel{align-items:center;max-width:340px;padding:20px 16px;overflow-y:auto}
+.ice-panel{background:linear-gradient(160deg,#0b2b36,#06141a);border:2px solid #80deea;align-items:center;max-width:340px;padding:20px 16px;overflow-y:auto;color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:200;display:flex;justify-content:center;align-items:center;opacity:0;visibility:hidden;transition:all .3s;padding:16px}
+.overlay.show{opacity:1;visibility:visible}
+.tabs{display:flex;background:rgba(0,0,0,.1);border-radius:10px;padding:2px;margin-bottom:12px;flex-shrink:0;position:relative}
+body.light .tabs{background:rgba(0,0,0,.05)}
+.tab{flex:1;padding:6px;border:none;background:0 0;color:var(--sub);font-size:.8rem;font-weight:700;cursor:pointer;border-radius:8px;transition:all .2s;z-index:1}
+.tab:active{transform:scale(.95)}
+.tab.active{color:var(--accent);background:rgba(255,215,100,.1)}
+body.light .tab.active{background:rgba(59,91,219,.1)}
+.con{display:none;flex:1;overflow-y:auto;padding-right:2px;opacity:0}
+.con.active{display:block;animation:tabFadeIn .2s forwards}
+@keyframes tabFadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.item{display:flex;align-items:center;background:var(--card);border:1px solid var(--bd);margin-bottom:8px;padding:10px;border-radius:12px;transition:transform .1s}
+.item .icon{font-size:1.6rem;margin-right:10px}
+.item .desc{flex:1;font-size:.8rem;color:var(--sub)}
+.item .desc b{color:var(--txt);display:block;font-size:.95rem;margin-bottom:2px}
+.item button{border:none;padding:6px 12px;border-radius:12px;background:linear-gradient(135deg,#ffd966,#f0b34b);font-weight:800;font-size:.8rem;cursor:pointer;color:#2d1f00;min-width:65px;transition:all .15s}
+.item button:active{transform:scale(.92)}
+.item button:disabled{background:#3a4260;color:#6a7694;cursor:not-allowed;transform:none}
+body.light .item button:disabled{background:#cbd5e1;color:#94a3b8}
+.item button.equipped{background:rgba(255,215,100,.1);color:var(--accent);border:1px solid rgba(255,215,100,.3)}
+body.light .item button.equipped{background:rgba(59,91,219,.05);color:var(--accent);border-color:rgba(59,91,219,.2)}
+.ach-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--accent);font-weight:800;flex-shrink:0}
+.ach-p{font-size:.8rem;color:var(--sub);background:rgba(150,150,150,.1);padding:2px 8px;border-radius:10px}
+.ach-l{flex:1;overflow-y:auto;padding-right:2px}
+.ach-i{display:flex;align-items:center;background:var(--card);border:1px solid var(--bd);margin-bottom:6px;padding:10px;border-radius:12px}
+.ach-i.on{background:rgba(255,215,100,.08);border-color:rgba(255,215,100,.25)}
+body.light .ach-i.on{background:rgba(59,91,219,.05);border-color:rgba(59,91,219,.2)}
+.ach-ic{font-size:1.4rem;margin-right:10px;opacity:.4;filter:grayscale(100%)}
+.ach-i.on .ach-ic{opacity:1;filter:grayscale(0%)}
+.ach-in{flex:1}
+.ach-n{font-size:.9rem;font-weight:700;color:var(--sub);margin-bottom:2px}
+.ach-i.on .ach-n{color:var(--accent)}
+.ach-d{font-size:.7rem;color:var(--sub)}
+.ach-i.on .ach-d{color:var(--txt);opacity:.8}
+.set-list{flex:1;overflow-y:auto;padding-right:2px}
+.set-i{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd);flex-shrink:0}
+.set-i:last-child{border-bottom:none}
+.set-t{font-size:.9rem;font-weight:700}
+.set-d{font-size:.65rem;color:var(--sub);margin-top:2px}
+.slide{display:flex;flex-direction:column;width:100%;align-items:flex-end;gap:2px}
+.slide input{width:90px;accent-color:var(--accent)}
+.tgl{position:relative;width:40px;height:22px;background:#3a4260;border-radius:11px;transition:.3s;cursor:pointer;flex-shrink:0}
+body.light .tgl{background:#cbd5e1}
+.tgl::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .3s}
+.tgl.on{background:var(--accent)}
+.tgl.on::after{transform:translateX(18px)}
+.danger{background:rgba(255,100,100,.1);color:#ff6464;border:1px solid rgba(255,100,100,.3);padding:6px 12px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:.8rem;transition:all .15s}
+.danger:active{transform:scale(.92)}
+.close{width:100%;padding:10px;margin-top:10px;flex-shrink:0;border:none;border-radius:12px;background:rgba(150,150,150,.1);color:var(--txt);font-weight:700;cursor:pointer;transition:all .15s}
+.close:active{background:rgba(150,150,150,.2);transform:scale(.98)}
+.rank-list{flex:1;overflow-y:auto;padding-right:2px}
+.rank-item{display:flex;justify-content:space-between;padding:8px 12px;background:var(--card);border:1px solid var(--bd);margin-bottom:6px;border-radius:10px;font-size:.85rem;align-items:center;flex-shrink:0}
+.rank-item .r-n{color:var(--sub);width:24px;font-weight:bold}
+.rank-item .r-mid{flex:1;min-width:0}
+.rank-item .r-name{color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-item .r-date{font-size:.68rem;color:var(--sub);margin-top:2px}
+.rank-item .r-score{color:var(--accent);font-weight:bold}
+.rank-item.top1{background:rgba(255,215,100,.15);border-color:rgba(255,215,100,.4)}
+.rank-item.top2{background:rgba(200,200,200,.1);border-color:rgba(200,200,200,.3)}
+.rank-item.top3{background:rgba(205,127,50,.1);border-color:rgba(205,127,50,.3)}
+.my-title{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:12px;font-size:.72rem;font-weight:800;letter-spacing:.4px;
+  color:#3a2c07;background:linear-gradient(180deg,rgba(255,215,100,.95),rgba(255,183,0,.9));
+  box-shadow:0 3px 10px rgba(255,180,0,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+body.light .my-title{color:#fff;background:linear-gradient(180deg,#f7b955,#e8891f);box-shadow:0 3px 10px rgba(232,137,31,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.rank-rules{margin:0 0 9px;padding:8px 11px;border-radius:10px;font-size:.7rem;line-height:1.65;color:var(--sub);
+  background:rgba(255,215,100,.08);border:1px solid rgba(255,215,100,.18)}
+.rank-rules b{color:var(--accent)}
+.r-title{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;font-size:.62rem;font-weight:700;letter-spacing:.3px;vertical-align:1px;
+  background:linear-gradient(180deg,rgba(255,215,100,.35),rgba(255,190,60,.2));color:#ffd764;border:1px solid rgba(255,215,100,.45)}
+body.light .r-title{background:rgba(59,91,219,.12);color:#3b5bdb;border-color:rgba(59,91,219,.3)}
+.rank-me{margin:0 0 8px;padding:8px 11px;border-radius:10px;font-size:.75rem;color:var(--sub);
+  background:rgba(255,255,255,.05);border:1px solid var(--bd);text-align:center}
+.rank-me b{color:#ffd764}
+body.light .rank-me b{color:#e8891f}
+body.light .rank-item.top1{background:rgba(59,91,219,.1);border-color:rgba(59,91,219,.3)}
+body.light .rank-item.top2{background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.3)}
+body.light .rank-item.top3{background:rgba(180,83,9,.1);border-color:rgba(180,83,9,.3)}
+.confirm{height:auto;min-height:160px;max-height:90vh;overflow-y:auto;text-align:center;padding:20px 16px}
+.confirm h3{color:var(--accent);margin-bottom:8px;font-size:1rem}
+.confirm p{font-size:.85rem;color:var(--sub);margin-bottom:16px;line-height:1.4}
+.act{display:flex;gap:8px}
+.act button{flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:.85rem;transition:all .15s}
+.act button:active{transform:scale(.95)}
+.yes{background:linear-gradient(135deg,#ffd966,#f0b34b);color:#2d1f00}
+.no{background:rgba(150,150,150,.1);color:var(--txt)}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-100px);background:linear-gradient(135deg,#ffd966,#f0b34b);color:#2d1f00;padding:8px 20px;border-radius:20px;font-weight:800;font-size:.85rem;box-shadow:0 10px 20px rgba(0,0,0,.15);z-index:9999;transition:transform .4s cubic-bezier(.175,.885,.32,1.275);pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.gacha-title{color:var(--accent);font-size:1.1rem;font-weight:900;margin-bottom:6px;letter-spacing:1px}
+.gacha-balance{font-size:.8rem;color:var(--sub);margin-bottom:16px;background:rgba(255,255,255,.05);padding:3px 10px;border-radius:12px}
+body.light .gacha-balance{background:rgba(0,0,0,.05)}
+.gacha-balance span{color:var(--accent);font-weight:bold;font-size:.95rem}
+.slot-machine{width:100%;height:90px;background:linear-gradient(to bottom,#111,#222,#111);border-radius:12px;border:2px solid var(--accent);box-shadow:inset 0 0 15px #000,0 0 15px rgba(255,215,100,.2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;margin-bottom:16px;flex-shrink:0}
+.slot-item{font-size:1.2rem;font-weight:900;color:#fff;text-align:center;position:absolute;width:100%;text-shadow:0 0 8px #fff}
+.gacha-start-btn{width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#ffd966,#f0b34b);color:#2d1f00;font-weight:900;font-size:.95rem;cursor:pointer;box-shadow:0 6px 16px rgba(240,179,75,.3);transition:all .15s;flex-shrink:0}
+.gacha-start-btn:active{transform:scale(.96)}
+.gacha-start-btn:disabled{background:#3a4260;color:#6a7694;box-shadow:none;cursor:not-allowed;transform:none}
+body.light .gacha-start-btn:disabled{background:#cbd5e1;color:#94a3b8}
+.gacha-again-btn{width:100%;padding:11px;margin-top:8px;border-radius:12px;border:1px solid #ffd966;background:transparent;color:#ffd966;font-weight:800;font-size:.9rem;cursor:pointer;flex-shrink:0;transition:all .15s;font-family:inherit}
+.gacha-again-btn:active{transform:scale(.96)}
+.gacha-again-btn:disabled{border-color:#3a4260;color:#6a7694;cursor:not-allowed;transform:none}
+body.light .gacha-again-btn:disabled{border-color:#cbd5e1;color:#94a3b8}
+.gacha-close-text{margin-top:12px;color:var(--sub);font-size:.8rem;cursor:pointer;text-decoration:underline;flex-shrink:0}
+.ice-title{color:#80deea;font-size:1.1rem;font-weight:900;margin-bottom:6px;letter-spacing:1px;text-shadow:0 0 8px #80deea}
+.ice-timer{font-size:2rem;font-weight:900;color:#fff;margin-bottom:12px;text-shadow:0 0 12px #00bcd4}
+.ice-hud{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:120;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
+.ice-hud.show{display:flex}
+.hud-main{display:flex;align-items:center;gap:10px;background:rgba(6,20,26,.85);border:1px solid #80deea;padding:6px 12px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.3);backdrop-filter:blur(4px)}
+.hud-timer{font-size:1.2rem;font-weight:900;color:#80deea;line-height:1;text-shadow:0 0 8px rgba(128,222,234,.5);display:flex;align-items:baseline;gap:2px}
+.hud-timer span{font-size:1.5rem;color:#fff}
+.hud-info{font-size:.8rem;color:#b7c0d8;display:flex;gap:8px;align-items:center;border-left:1px solid rgba(128,222,234,.3);padding-left:10px}
+.hud-info b{color:#ffd966;font-size:.9rem}
+.ice-hud .hud-gacha{padding:8px 16px;border-radius:16px;border:none;background:linear-gradient(135deg,#ffb347,#e8912b);color:#2d1f00;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 4px 12px rgba(240,179,75,.4);transition:all .15s}
+.ice-hud .hud-gacha:active{transform:scale(.95)}
+.ice-hud .hud-gacha:disabled{background:#3a4260;color:#6a7694;box-shadow:none;cursor:not-allowed}
+.home-screen{position:fixed;inset:0;background:var(--bg);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+.home-screen.hide{opacity:0;visibility:hidden}
+.home-logo{font-size:3rem;font-weight:900;color:var(--accent);text-shadow:0 4px 15px rgba(255,215,100,.3);margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px}
+.home-desc{color:var(--sub);font-size:.9rem;text-align:center;margin-bottom:30px;line-height:1.5}
+.home-desc span{color:#80deea;font-weight:bold}
+body.light .home-desc span{color:#00838f}
+.home-start-btn{padding:14px 40px;border-radius:24px;background:linear-gradient(135deg,#4c6ef5,#3b5bdb);color:#fff;font-size:1.1rem;font-weight:900;border:none;cursor:pointer;box-shadow:0 8px 25px rgba(76,110,245,.4);transition:all .15s}
+.home-start-btn:active{transform:scale(.95)}
+.home-news-btn{margin-top:16px;padding:8px 18px;border-radius:20px;border:1px solid var(--bd);background:var(--btn);color:var(--sub);
+  font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px);transition:all .15s}
+.home-news-btn:active{transform:scale(.96)}
+.home-news-btn .dot{width:7px;height:7px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 7px rgba(255,90,90,.9);display:none}
+.home-news-btn.unread .dot{display:block}
+.news-list{flex:1;overflow-y:auto;padding-right:2px;margin-bottom:10px}
+.news-v{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.news-v.old{opacity:.72}
+.news-tag{font-size:.82rem;font-weight:900;color:var(--accent);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.news-tag span:last-child{font-size:.68rem;font-weight:600;color:var(--sub)}
+.news-v ul{margin:0;padding-left:15px}
+.news-v li{font-size:.77rem;line-height:1.8;color:var(--txt);opacity:.92}
+.news-v.bug{border-color:rgba(72,209,124,.35);background:rgba(72,209,124,.06)}
+.news-v.bug .news-tag{color:#48d17c}
+.news-v.bug li b{color:#48d17c;font-weight:800;font-size:.7rem}
+/* 输入时去掉面板的 transform，避免移动端键盘把光标顶回开头 */
+.panel.typing,.gacha-panel.typing{transform:none!important;transition:none!important}
+#acctPw,#acctName,#nameInp{caret-color:var(--accent);-webkit-user-select:text;user-select:text}
+@media(max-height:500px) and (orientation:landscape){
+  .main{gap:8px}.bubble{width:100px !important;height:100px !important;font-size:2rem !important}.count{font-size:1.1rem}.rate{font-size:.65rem;padding:1px 6px}.status{display:none}
+  .top{top:6px;right:6px;gap:4px}.top button{width:32px;height:32px;border-radius:16px;font-size:.9rem}
+  .mode-tabs{top:6px;left:6px;gap:4px}.mode-tabs button{padding:5px 10px;font-size:.65rem}
+  .ice-hud{bottom:6px;gap:6px;flex-direction:row;align-items:center}.hud-main{padding:4px 10px;gap:6px}.hud-timer{font-size:1rem}.hud-timer span{font-size:1.2rem}.hud-info{font-size:.7rem;padding-left:6px}.hud-info b{font-size:.8rem}.ice-hud .hud-gacha{padding:5px 10px;font-size:.75rem}
+}
+</style>
+</head>
+<body>
+<div class="home-screen" id="homeScreen">
+  <div class="home-logo">🔘 解压点击器</div>
+  <div class="home-desc">最纯粹的点击体验，享受解压的快感。<br>升级你的装备，挑战 <span>极限冰冰冰</span> 模式吧！</div>
+  <button class="home-start-btn" id="enterGameBtn">进入游戏</button>
+  <button class="home-news-btn" id="newsBtn"><span class="dot"></span>📢 更新公告 · V3.2</button>
+</div>
+<div class="toast" id="toast">🏆 成就解锁：<span id="tName"></span></div>
+<div class="mode-tabs">
+  <button id="modeNormal" class="active">🔘 经典模式</button>
+  <button id="modeIce">🧊 极限冰冰冰</button>
+</div>
+<div class="main">
+  <div class="bubble" id="btn" style="width:170px;height:170px">🔘</div>
+  <div class="info">
+    <div class="count">计数: <span id="cnt">0</span></div>
+    <div class="my-title" id="myTitle" style="display:none"></div>
+    <div class="rate" id="rateBox">当前每秒 +<span id="rt">0</span></div>
+    <div class="status" id="statusBox">
+      <span class="badge robot" id="rB">🤖 机器人 Lv.1</span>
+      <span class="badge finger" id="fB">👆️ 手指 Lv.1</span>
+    </div>
+  </div>
+</div>
+<div class="top">
+  <button id="setB">⚙️</button>
+  <button id="fsB">⛶</button>
+  <button id="gachaBtn">🎰</button>
+  <button id="achB">🏆</button>
+  <button id="shopB">🛒</button>
+</div>
+<div class="ice-hud" id="iceHud">
+  <div class="hud-main">
+    <div class="hud-timer">⏱️ <span id="iceTimer">30</span>s</div>
+    <div class="hud-info">本轮: <b id="iceClicks">0</b> 兑换: <b id="iceTrueScore">0</b></div>
+  </div>
+  <button class="hud-gacha" id="iceGachaBtn">临场抽奖 (100点击)</button>
+</div>
+<div class="gacha-modal" id="gachaModal">
+  <div class="gacha-panel">
+    <div class="gacha-title">✨ 幸运老虎机 ✨</div>
+    <div class="gacha-balance">当前余额: <span id="gachaBal">0</span> 点击数</div>
+    <div class="gacha-balance" style="font-size:0.85rem;color:#ffd764;">当前门票: <span id="gachaTicket">5000</span> 点击数</div>
+    <div class="slot-machine" id="slotMachine"><div class="slot-item" id="slotItem">准备</div></div>
+    <button class="gacha-start-btn" id="gachaStartBtn">开始抽奖 (5000 积分)</button>
+    <button class="gacha-again-btn" id="gachaAgainBtn" style="display:none;">再来一次</button>
+    <div class="gacha-close-text" id="gachaClose">暂不抽奖，返回</div>
+  </div>
+</div>
+<div class="ice-modal" id="iceModal">
+  <div class="ice-panel" id="iceStartPanel">
+    <div class="ice-title">🧊 极限冰冰冰</div>
+    <p style="color:#b7c0d8;margin-bottom:16px;text-align:center;font-size:0.8rem;">30秒内疯狂点击冰块！<br>期间可花100点击进行临场抽奖。<br>最后结算：1点击 = 10真实积分。<br><span style="color:#ff6464;">门票：5000 积分 (中途退出清零)</span></p>
+    <button class="gacha-start-btn" id="iceStartBtn" style="background:linear-gradient(135deg,#80deea,#00bcd4);color:#003344;">开始挑战 (消耗 5000)</button>
+    <div class="gacha-close-text" id="iceCloseStart" style="color:#80deea;">返回经典模式</div>
+  </div>
+  <div class="ice-panel" id="iceEndPanel" style="display:none;">
+    <div class="ice-title">挑战结束！</div>
+    <div style="color:#fff;font-size:1rem;margin-bottom:6px;">本轮总点击: <span id="iceEndClicks" style="color:#80deea;font-weight:bold;">0</span></div>
+    <div style="color:#ffd966;font-size:1rem;margin-bottom:16px;">最终兑换: <span id="iceEndTrue">0</span> 积分</div>
+    <button class="gacha-start-btn" id="iceConfirmBtn" style="background:linear-gradient(135deg,#80deea,#00bcd4);color:#003344;">收下积分并返回</button>
+  </div>
+</div>
+<div class="gacha-modal" id="iceGachaModal">
+  <div class="gacha-panel" style="border-color:#80deea;">
+    <div class="gacha-title" style="color:#80deea;">🧊 临场抽奖</div>
+    <div class="slot-machine" id="iceSlotMachine" style="border-color:#80deea;box-shadow:inset 0 0 15px #000,0 0 15px rgba(128,222,234,.2);"><div class="slot-item" id="iceSlotItem">准备</div></div>
+    <button class="gacha-start-btn" id="iceGachaStartBtn" style="background:linear-gradient(135deg,#80deea,#00bcd4);color:#003344;">开始抽奖 (100点击)</button>
+    <div class="gacha-close-text" id="iceGachaClose" style="color:#80deea;">暂不抽奖，返回</div>
+  </div>
+</div>
+<div class="overlay" id="shopO"><div class="panel"><div style="display:flex;justify-content:space-between;margin-bottom:12px;flex-shrink:0;"><h2 style="color:var(--accent);font-size:1.1rem">🛍️ 商店</h2><div style="color:var(--accent);background:rgba(255,215,100,.1);padding:2px 10px;border-radius:12px;font-size:0.8rem">余额: <span id="sBal">0</span></div></div><div class="tabs"><button class="tab active" data-t="t1">解压按钮</button><button class="tab" data-t="t2">升级功能</button><button class="tab" data-t="t3">全服排行</button></div><div class="con active" id="t1"><div class="item"><div class="icon">🔘</div><div class="desc"><b>默认按钮</b>“波”声</div><button id="bDef">装备</button></div><div class="item"><div class="icon">🪵</div><div class="desc"><b>木头</b>“哒”声</div><button id="bWd">2000</button></div><div class="item"><div class="icon">🐟</div><div class="desc"><b>咸鱼</b>“啪”声</div><button id="bFs">5000</button></div></div><div class="con" id="t2"><div class="item"><div class="icon">🤖</div><div class="desc"><b>自动点击机器人</b><span id="rD">1000 购买</span></div><button id="bRb">1000</button></div><div class="item"><div class="icon">👆️</div><div class="desc"><b>手指点击升级</b><span id="fD">升级 1000</span></div><button id="bFg">升级</button></div></div><div class="con" id="t3"><div class="rank-list" id="rankList"></div></div><button class="close" id="cShop">关闭商店</button></div></div>
+<div class="overlay" id="achO"><div class="panel"><div class="ach-h"><span>🏆 成就大厅</span><span class="ach-p" id="achP">0 / 0</span></div><div class="ach-l" id="achL"></div><button class="close" id="cAch">关闭</button></div></div>
+<div class="overlay" id="setO">
+  <div class="panel">
+    <div class="ach-h" style="flex-shrink:0;"><span>⚙️ 设置</span></div>
+    <div class="set-list">
+      <div class="set-i"><div><div class="set-t">玩家昵称</div><div class="set-d">全服排行显示的名字</div></div><div style="display:flex;gap:6px;align-items:center;"><input type="text" id="nameInp" style="width:80px;background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:4px 6px;border-radius:6px;outline:none;font-size:0.8rem"><button class="btn-equip" id="saveNameBtn" style="padding:4px 6px;border-radius:6px;font-size:0.7rem;min-width:auto;">修改</button></div></div>
+      <div class="set-i" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div><div class="set-t">☁️ 云存档账号</div><div class="set-d" id="acctTip">未登录 · 换设备也能接着玩</div></div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="acctName" placeholder="昵称" maxlength="12" autocomplete="off" style="flex:1;min-width:0;background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:7px 8px;border-radius:8px;outline:none;font-size:.8rem">
+          <input type="password" id="acctPw" placeholder="口令" maxlength="20" autocomplete="new-password" style="flex:1;min-width:0;background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:7px 8px;border-radius:8px;outline:none;font-size:.8rem">
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="acctReg" style="flex:1;padding:7px;border-radius:8px;border:1px solid rgba(255,215,100,.35);background:rgba(255,215,100,.12);color:var(--accent);font-weight:700;font-size:.75rem;cursor:pointer">注册</button>
+          <button id="acctLogin" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--btn);color:var(--txt);font-weight:700;font-size:.75rem;cursor:pointer">登录</button>
+          <button id="acctUp" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--btn);color:var(--txt);font-weight:700;font-size:.75rem;cursor:pointer">上传</button>
+        </div>
+      </div>
+      <div class="set-i"><div><div class="set-t">按钮大小</div><div class="set-d">调整主按钮尺寸</div></div><div class="slide"><input type="range" id="szS" min="100" max="260" value="170"><span id="szV" style="font-size:.7rem;color:var(--accent)">170 px</span></div></div>
+      <div class="set-i"><div><div class="set-t">静音模式</div><div class="set-d">关闭所有音效</div></div><div class="tgl" id="muteT"></div></div>
+      <div class="set-i"><div><div class="set-t">暗色模式</div><div class="set-d">深色/浅色主题</div></div><div class="tgl on" id="darkT"></div></div>
+      <div class="set-i"><div><div class="set-t">当前版本</div><div class="set-d">解压点击器 V3.2</div></div><span style="background:linear-gradient(180deg,#fff3b0,#ffd700 40%,#e6a700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:.95rem;">V3.2</span></div>
+      <div class="set-i"><div><div class="set-t">清空数据</div><div class="set-d">重置游戏并上传云端成绩</div></div><button class="danger" id="rstB">重置</button></div>
+    </div>
+    <button class="close" id="cSet">完成</button>
+  </div>
+</div>
+<div class="overlay" id="cfmO"><div class="panel confirm"><h3 id="cfmT">确认</h3><p id="cfmM"></p><div class="act"><button class="no" id="cfmN">取消</button><button class="yes" id="cfmY">确认</button></div></div></div>
+<div class="overlay" id="newsO" style="z-index:9500;">
+  <div class="panel">
+    <div class="ach-h" style="flex-shrink:0;"><span>📢 更新公告</span><span class="ach-p">V3.2</span></div>
+    <div class="news-list">
+      <div class="news-v">
+        <div class="news-tag"><span>V3.2 更新</span><span>2026-12-23</span></div>
+        <ul>
+          <li>☁️ 云存档账号：注册昵称 + 口令，换手机也能接着玩</li>
+          <li>🔐 口令只存哈希，云端看不到你的原口令</li>
+          <li>🔄 存档有变化自动同步，每台设备每天最多 150 次，超出后点「上传」手动同步</li>
+          <li>📵 同一台设备每天最多注册 3 个账号</li>
+          <li>🏅 同一台设备每天只能有一个昵称上榜</li>
+          <li>📢 进入主页自动弹出更新公告，关掉后当天不再弹，也能点主页按钮再看</li>
+          <li>🛡 开发者模式中禁止上传云端存档、成绩也不上榜（上传按钮自动置灰）</li>
+        </ul>
+      </div>
+      <div class="news-v old">
+        <div class="news-tag"><span>V2 更新</span><span>2026-12-20</span></div>
+        <ul>
+          <li>🏆 全服排行榜：最多 50 条，榜一到榜三有专属称号</li>
+          <li>💰 榜前三每天可领一次积分奖（伤害值越高排越前）</li>
+          <li>🎰 老虎机改成盈亏制：中奖涨门票、踩雷扣积分、连败两次门票减半</li>
+          <li>🧊 极限冰冰冰：30 秒挑战，1 点击 = 10 积分</li>
+          <li>🧿 液态玻璃风格界面与明暗双主题</li>
+        </ul>
+      </div>
+      <div class="news-v bug">
+        <div class="news-tag"><span>🐞 Bug 修复日志</span><span>持续更新</span></div>
+        <ul>
+          <li><b>2026-12-23</b> · 修复退出开发者模式后积分和升级全部归零（进入时先把进度存进缓存，退出时原样读回，在开发者模式里刷新也不会丢）</li>
+          <li><b>2026-12-23</b> · 修复输入口令时光标跳到开头，导致「123456」输成「654321」</li>
+          <li><b>2026-12-23</b> · 修复光标停在第 0 位按退格删不掉字符的问题</li>
+          <li><b>2026-12-23</b> · 修复更新公告被主页遮挡点不到、点公告里的文字会误加分</li>
+          <li><b>2026-12-20</b> · 修复老虎机「大出血 / 真倒霉」扣除积分异常</li>
+          <li><b>2026-12-20</b> · 修复开发者模式重置后无限加成仍然生效</li>
+          <li><b>2026-12-20</b> · 修复大数字显示精度丢失，统一改用字符串比较</li>
+        </ul>
+      </div>
+    </div>
+    <button class="close" id="cNews">知道了</button>
+  </div>
+</div>
+<div id="devModal" class="gacha-modal" style="z-index:600;">
+  <div class="gacha-panel" style="padding:24px 16px;">
+    <div id="devTitle" style="color:#ff4d4d;font-size:1.2rem;margin-bottom:12px;font-weight:900;">⚠️ 开发者模式已激活 ⚠️</div>
+    <div id="devDesc" style="color:var(--txt);margin-bottom:20px;font-size:.85rem;">无限点击已开启！</div>
+    <button class="gacha-start-btn" id="devClose" style="background:#ff4d4d;color:#fff;">确定</button>
+  </div>
+</div>
+<script>
+let count=0,curBtn='default',hasWd=false,hasFs=false,rLv=0,fLv=1,rTimer=null,clicks=0,isMute=false,isDark=true,bSize=170,playerName="匿名玩家",comboCount=0,comboTimer=null,isDevMode=false,devUsed=false,devTapCount=0,devTapTimer=null,gachaTimes=0,ticket=5000,failStreak=0,winStreak=0,trueDataBackup={count:0,rLv:0,fLv:1},isIceMode=false,iceClicks=0,iceTimer=null,iceTimeLeft=30,iceStarted=false;
+
+function fmtBigStr(v){
+  var s=String(v==null?'':v).replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');
+  if(!s) return '0';
+  var U=['','万','亿','兆','京','垓','秭','穰','沟','涧','正','载'];
+  if(s.length<=4) return s;
+  var lv=Math.floor((s.length-1)/4);
+  if(lv>=U.length) lv=U.length-1;
+  var intLen=s.length-4*lv;
+  var ip=s.slice(0,intLen);
+  var dp=s.slice(intLen,intLen+3);
+  var keep=ip.length>=3?0:(ip.length===2?1:2);
+  var d=dp.slice(0,keep).replace(/0+$/,'');
+  return ip+(d?'.'+d:'')+U[lv];
+}
+function fmtNum(n){
+  n=Number(n)||0;
+  if(!isFinite(n)) return '∞';
+  var s;
+  if(Math.abs(n)<1e21){ s=String(Math.trunc(n)); }
+  else { try{ s=BigInt(Math.trunc(n)).toString(); }catch(e){ s=String(Math.trunc(n)); } }
+  return fmtBigStr(s);
+}
+window.__fmtBigStr=fmtBigStr;
+window.__fmtNum=fmtNum;
+
+const $=id=>document.getElementById(id),btn=$('btn'),cnt=$('cnt'),sBal=$('sBal'),shopO=$('shopO'),cfmO=$('cfmO'),achO=$('achO'),setO=$('setO'),newsO=$('newsO');
+const achs=[{id:'c1',i:'👶',n:'初来乍到',d:'完成第 1 次点击',u:false},{id:'c100',i:'👏',n:'渐入佳境',d:'累计点击 100 次',u:false},{id:'c500',i:'🔥',n:'手速狂热',d:'累计点击 500 次',u:false},{id:'crit',i:'⚡',n:'暴击时刻',d:'触发一次暴击',u:false},{id:'combo10',i:'🌪️',n:'连击风暴',d:'触发 10 连击',u:false},{id:'w',i:'🪵',n:'木匠大师',d:'购买木头按钮',u:false},{id:'f',i:'🐟',n:'咸鱼翻身',d:'购买咸鱼按钮',u:false},{id:'r',i:'🤖',n:'机械飞升',d:'购买机器人',u:false},{id:'mr',i:'🦾',n:'赛博朋克',d:'机器人满级(10级)',u:false},{id:'mf',i:'👆️',n:'无影手',d:'手指满级',u:false},{id:'ric',i:'💰',n:'家财万贯',d:'总资产 100,000',u:false},{id:'gacha10',i:'🎰',n:'抽奖达人',d:'累计抽奖 10 次',u:false},{id:'thanks',i:'💸',n:'下次一定中',d:'抽中“谢谢参与”',u:false}];
+function ld(){try{const d=JSON.parse(localStorage.getItem('sd_v3')||'{}');if(d.count!==undefined)count=d.count;if(d.curBtn!==undefined)curBtn=d.curBtn;if(d.hasWd!==undefined)hasWd=d.hasWd;if(d.hasFs!==undefined)hasFs=d.hasFs;if(d.rLv!==undefined)rLv=d.rLv;if(d.fLv!==undefined)fLv=d.fLv;if(d.playerName!==undefined)playerName=d.playerName;if(d.achs)d.achs.forEach(s=>{const a=achs.find(x=>x.id===s.id);if(a)a.u=s.u;});if(d.gachaTimes!==undefined)gachaTimes=d.gachaTimes;if(d.ticket!==undefined)ticket=Math.max(100,Math.floor(Number(d.ticket)||5000));if(d.devUsed!==undefined)devUsed=d.devUsed;if(d.failStreak!==undefined)failStreak=Number(d.failStreak)||0;if(d.winStreak!==undefined)winStreak=Number(d.winStreak)||0;const st=JSON.parse(localStorage.getItem('st_v3')||'{}');if(st.mute!==undefined)isMute=st.mute;if(st.dark!==undefined)isDark=st.dark;if(st.size!==undefined)bSize=st.size;}catch(e){}}
+function sv(){try{localStorage.setItem('sd_v3',JSON.stringify({count:isDevMode?trueDataBackup.count:count,curBtn,hasWd,hasFs,rLv,fLv,playerName,achs:achs.map(a=>({id:a.id,u:a.u})),gachaTimes,ticket,failStreak,winStreak,devUsed}));}catch(e){}}
+function svSt(){try{localStorage.setItem('st_v3',JSON.stringify({mute:isMute,dark:isDark,size:bSize}));}catch(e){}}
+function chkAch(){let chg=false;const ul=id=>{const a=achs.find(x=>x.id===id);if(a&&!a.u){a.u=true;chg=true;shToast(a.n)}};if(clicks>=1)ul('c1');if(clicks>=100)ul('c100');if(clicks>=500)ul('c500');if(hasWd)ul('w');if(hasFs)ul('f');if(rLv>0)ul('r');if(rLv>=10)ul('mr');if(fLv>=5)ul('mf');if(count>=100000)ul('ric');if(gachaTimes>=10)ul('gacha10');if(chg){renAch();updAchP();sv();}}
+let tTimer;function shToast(n){const t=$('toast');$('tName').textContent=n;t.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('show'),2500);}
+function updAchP(){const tot=achs.length,ul=achs.filter(a=>a.u).length;$('achP').textContent=`${ul} / ${tot}`;}
+function renAch(){const c=$('achL');c.innerHTML='';achs.forEach(a=>{const d=document.createElement('div');d.className='ach-i '+(a.u?'on':'');d.innerHTML=`<div class="ach-ic">${a.u?a.i:'🔒'}</div><div class="ach-in"><div class="ach-n">${a.n}</div><div class="ach-d">${a.d}</div></div>`;c.appendChild(d);});}
+let rHist=[];setInterval(()=>{const now=Date.now();rHist=rHist.filter(x=>now-x.t<1000);$('rt').textContent=Math.floor(rHist.reduce((s,x)=>s+x.a,0));},100);
+const aCtx=new(window.AudioContext||window.webkitAudioContext)();
+function playS(t){if(isMute)return;if(aCtx.state==='suspended')aCtx.resume();const now=aCtx.currentTime,o=aCtx.createOscillator(),g=aCtx.createGain();o.connect(g);g.connect(aCtx.destination);if(t==='b'){o.type='sine';o.frequency.setValueAtTime(800,now);o.frequency.exponentialRampToValueAtTime(200,now+.15);g.gain.setValueAtTime(.3,now);g.gain.exponentialRampToValueAtTime(.001,now+.2);o.start(now);o.stop(now+.2);}else if(t==='w'){o.type='square';o.frequency.setValueAtTime(1500,now);o.frequency.exponentialRampToValueAtTime(600,now+.03);g.gain.setValueAtTime(.3,now);g.gain.exponentialRampToValueAtTime(.001,now+.06);o.start(now);o.stop(now+.06);}else if(t==='ice'){o.type='triangle';o.frequency.setValueAtTime(1200,now);o.frequency.exponentialRampToValueAtTime(400,now+.05);g.gain.setValueAtTime(.2,now);g.gain.exponentialRampToValueAtTime(.001,now+.1);o.start(now);o.stop(now+.1);}else{const buf=aCtx.createBuffer(1,aCtx.sampleRate*.05,aCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=aCtx.createBufferSource();n.buffer=buf;const f=aCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=2000;n.connect(f);f.connect(g);g.gain.setValueAtTime(.5,now);g.gain.exponentialRampToValueAtTime(.001,now+.05);n.start(now);n.stop(now+.05);o.type='triangle';o.frequency.setValueAtTime(300,now);o.frequency.exponentialRampToValueAtTime(60,now+.03);g.gain.setValueAtTime(.2,now);g.gain.exponentialRampToValueAtTime(.001,now+.04);o.start(now);o.stop(now+.04);}}
+function spawnFloatText(x,y,amount,isCrit,isIce){const el=document.createElement('div');let cl='float-text ';if(isIce)cl+='ice';else if(curBtn==='wood')cl+='wooden';else if(curBtn==='fish')cl+='fish';else cl+='default';if(isCrit)el.classList.add('crit');el.className=cl;el.textContent=(isCrit?'暴击 ':'+')+amount;const offsetX=(Math.random()-.5)*40;el.style.left=(x+offsetX)+'px';el.style.top=y+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),800);}
+function spawnComboText(x,y,combo){const el=document.createElement('div');el.className='combo-text';el.textContent=`${combo} 连击!`;el.style.left=x+'px';el.style.top=(y-50)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),600);}
+function addClk(a,man=false,x,y){let actualA=a;let isCrit=false;if(man){clicks++;if(!isIceMode&&Math.random()<0.1){actualA=a*5;isCrit=true;const critAch=achs.find(x=>x.id==='crit');if(critAch&&!critAch.u){critAch.u=true;shToast(critAch.n);renAch();updAchP();}}comboCount++;clearTimeout(comboTimer);comboTimer=setTimeout(()=>{comboCount=0;},500);if(comboCount>=3){if(x!==undefined&&y!==undefined)spawnComboText(x,y,comboCount);if(comboCount>=10){const comboAch=achs.find(x=>x.id==='combo10');if(comboAch&&!comboAch.u){comboAch.u=true;shToast(comboAch.n);renAch();updAchP();}}}}if(isIceMode){iceClicks+=actualA;$('iceClicks').textContent=iceClicks;$('iceTrueScore').textContent=iceClicks*10;}else{if(isDevMode){count+=999999999;}else{count+=actualA;}cnt.textContent=fmtNum(count);if(shopO.classList.contains('show'))sBal.textContent=fmtNum(count);if(actualA>0)rHist.push({t:Date.now(),a:actualA});}if(man&&x!==undefined&&y!==undefined){spawnFloatText(x,y,actualA,isCrit,isIceMode);}chkAch();sv();}
+window.addEventListener('pointerdown',e=>{if(shopO.classList.contains('show')||cfmO.classList.contains('show')||achO.classList.contains('show')||setO.classList.contains('show')||newsO.classList.contains('show')||e.target.closest('.top')||e.target.closest('.gacha-modal')||e.target.closest('.ice-modal')||e.target.closest('.mode-tabs')||e.target.closest('.home-screen'))return;if(isIceMode){if(!iceStarted)return;if(!iceTimer)return;playS('ice');addClk(1,true,e.clientX,e.clientY);const r=document.createElement('div');r.className='ripple ice';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';r.style.width='60px';r.style.height='60px';document.body.appendChild(r);setTimeout(()=>r.remove(),700);}else{if(curBtn==='wood')playS('w');else if(curBtn==='fish')playS('f');else playS('b');const val=Math.pow(2,fLv-1);addClk(val,true,e.clientX,e.clientY);const r=document.createElement('div');r.className='ripple '+(curBtn==='wood'?'wooden':curBtn==='fish'?'fish':'default');r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';r.style.width='60px';r.style.height='60px';document.body.appendChild(r);setTimeout(()=>r.remove(),700);}});
+function stR(){if(rTimer)clearInterval(rTimer);if(rLv>0){rTimer=setInterval(()=>{if(!isIceMode)addClk(Math.pow(2,rLv-1),false);},1000);}}
+function updUI(){btn.className='bubble '+(isIceMode?'ice':(curBtn==='default'?'':curBtn));btn.textContent=isIceMode?'🧊':(curBtn==='wood'?'🪵':curBtn==='fish'?'🐟':'🔘');btn.style.width=bSize+'px';btn.style.height=bSize+'px';$('rB').style.display=rLv>0?'inline-block':'none';if(rLv>0)$('rB').textContent=`🤖 Lv.${rLv} (+${Math.pow(2,rLv-1)})`;$('fB').textContent=`👆️ Lv.${fLv} (x${Math.pow(2,fLv-1)})`;}
+$('enterGameBtn').addEventListener('click',function(){$('homeScreen').classList.add('hide');if(aCtx.state==='suspended')aCtx.resume();});
+const fsB=$('fsB');fsB.onclick=()=>{if(!document.fullscreenElement){if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>shToast("设备不支持全屏"));else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen();else shToast("不支持全屏");}else{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}};
+const fullScreenChange=()=>{const isFs=document.fullscreenElement||document.webkitFullscreenElement;fsB.textContent=isFs?'—':'⛶';};document.addEventListener('fullscreenchange',fullScreenChange);document.addEventListener('webkitfullscreenchange',fullScreenChange);
+(function(){const fpsDiv=document.createElement('div');fpsDiv.id='fpsDisplay';fpsDiv.style.cssText='position:fixed;bottom:12px;left:12px;font-size:11px;font-weight:bold;font-family:monospace;z-index:99999;pointer-events:none;opacity:0.6;transition:color 0.3s;';fpsDiv.textContent='FPS: 60';fpsDiv.style.color=document.body.classList.contains('light')?'#334e68':'#ffffff';document.body.appendChild(fpsDiv);let lastTime=performance.now(),frames=0;function updateFps(){const now=performance.now();frames++;if(now-lastTime>=1000){const fps=Math.round((frames*1000)/(now-lastTime));fpsDiv.textContent=`FPS: ${fps}`;if(fps<30){fpsDiv.style.color='#ff4d4d';}else{fpsDiv.style.color=document.body.classList.contains('light')?'#334e68':'#ffffff';}frames=0;lastTime=now;}requestAnimationFrame(updateFps);}requestAnimationFrame(updateFps);window.addEventListener('deviceorientation',(e)=>{if(isIceMode)return;if(e.gamma===null||e.beta===null)return;let moveX=Math.max(-30,Math.min(30,e.gamma*1.5));let moveY=Math.max(-30,Math.min(30,(e.beta-45)*1.5));document.body.style.backgroundPosition=`calc(50% + ${moveX}px) calc(30% + ${moveY}px)`;});const observer=new MutationObserver(()=>{const currentFps=parseInt(fpsDiv.textContent.replace('FPS: ',''));if(currentFps>=30){fpsDiv.style.color=document.body.classList.contains('light')?'#334e68':'#ffffff';}});observer.observe(document.body,{attributes:true});const enterBtn=document.getElementById('enterGameBtn');if(enterBtn){enterBtn.addEventListener('click',()=>{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(p=>{}).catch(err=>{});}});}})();
+</script>
+<script>
+// ================= 云排行榜（Supabase） =================
+// 直连 Supabase REST，前端只带 publishable 公钥
+// 分数一律存「数字字符串」，比较用长度+字典序，绕开 JS 2^53 精度丢失
+  var SB_URL='https://dslqpzieiwnhfjoibsex.supabase.co', SB_KEY='sb_publishable_nVMbGDOn_Xz2IDwvI5VWRw_WooAJGsP', SB_TB=SB_URL+'/rest/v1/leaderboard', GAME='tap';
+  var __seen={};
+  function sbHeaders(extra){var h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};if(extra)for(var k in extra)h[k]=extra[k];return h}
+  async function rankCloudGet(){
+    var u=SB_TB+'?game_type=eq.'+GAME+'&select=nickname,score,created_at,nonce&order=score.desc&limit='+RANK_KEEP;
+    var r=await fetch(u,{headers:sbHeaders(),cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var rows=await r.json();
+    __seen={};
+    var out=[];
+    for(var i=0;i<rows.length;i++){
+      var x=rows[i];var nc=String(x.nonce||'');__seen[nc]=1;
+      out.push({name:String(x.nickname||'匿名玩家'),score:String(x.score),ts:Date.parse(x.created_at)||0,nonce:nc});
+    }
+    return out;
+  }
+  async function rankCloudSet(list){
+    // 只提交库里还没有的记录（按 nonce 去重），不再整份覆盖
+    var body=[];
+    for(var i=0;i<list.length;i++){
+      var r=list[i];var nc=String(r.nonce||'');
+      if(!nc||__seen[nc])continue;
+      __seen[nc]=1;
+      body.push({game_type:GAME,nickname:r.name,score:String(r.score),nonce:nc});
+    }
+    if(!body.length)return;
+    var res=await fetch(SB_TB+'?on_conflict=nonce',{method:'POST',headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(body)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+  }
+const RANK_LOCAL_KEY = 'rank_local_v3';   // 本机兜底榜
+const RANK_KEEP = 50;                     // 榜单最多留 50 条，超出直接丢弃
+const RANK_SHOW = 50;                     // 界面显示全部（最多 50 条），列表可滚动
+
+// 同一台设备每天只允许一个昵称上榜，防止一个人开多个账号占榜
+const RANK_DEV = 'tapRankDev_v1';
+function rankDevDay() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+function rankDevRec() {
+  try {
+    const o = JSON.parse(localStorage.getItem(RANK_DEV) || 'null');
+    if (o && o.day === rankDevDay() && o.name) return o;
+  } catch (e) {}
+  return null;
+}
+
+function rankLocalGet() {
+  try {
+    const a = JSON.parse(localStorage.getItem(RANK_LOCAL_KEY) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch (e) { return []; }
+}
+function rankLocalSet(list) {
+  try { localStorage.setItem(RANK_LOCAL_KEY, JSON.stringify(list)); } catch (e) {}
+}
+// 统一成纯数字字符串：不接受小数、负数、科学计数法
+function rankScoreStr(v) {
+  let s = String(v == null ? '' : v).trim();
+  if (!/^\d+$/.test(s)) {
+    const n = Math.floor(Number(s) || 0);
+    s = String(n > 0 ? n : 0);
+  }
+  return s.replace(/^0+(?=\d)/, '');
+}
+// 大整数比较：先比位数，再比字典序，同分先到先排
+function rankCmp(a, b) {
+  const x = a.score, y = b.score;
+  if (x.length !== y.length) return y.length - x.length;
+  if (x !== y) return x > y ? -1 : 1;
+  return (a.ts || 0) - (b.ts || 0);
+}
+// 只做清洗和排序，不合并同名：每条成绩都是独立一条
+function rankClean(list) {
+  return (Array.isArray(list) ? list : []).filter(function (r) {
+    return r && r.score != null;
+  }).map(function (r) {
+    return {
+      name: String(r.name || '匿名玩家').replace(/[<>&"'`\\]/g, '').trim().slice(0, 12) || '匿名玩家',
+      score: rankScoreStr(r.score),
+      ts: Number(r.ts) || 0,
+      nonce: String(r.nonce || '')
+    };
+  }).sort(rankCmp).slice(0, RANK_KEEP);
+}
+// 字符串分数加千分位
+function fmtScore(s) {
+  return fmtBigStr(s);
+}
+function fmtDate(ts) {
+  const t = Number(ts) || 0;
+  if (!t) return '';
+  const d = new Date(t);
+  if (isNaN(d.getTime())) return '';
+  const p = function (n) { return String(n).padStart(2, '0'); };
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+const RANK_TITLES = ['解压之神', '点击宗师', '手感大师'];
+const RANK_PRIZE = [8000, 5000, 3000];
+
+// 榜前三每日领一次积分奖
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+var myTitle = '';
+try { myTitle = localStorage.getItem('tapTitle') || ''; } catch (e) {}
+
+function paintTitle() {
+  var el = document.getElementById('myTitle');
+  if (!el) return;
+  if (!myTitle) { el.style.display = 'none'; return; }
+  el.style.display = 'inline-block';
+  el.textContent = '🏅 ' + myTitle;
+}
+
+function setTitle(t) {
+  if (!t || t === myTitle) return;
+  myTitle = t;
+  try { localStorage.setItem('tapTitle', t); } catch (e) {}
+  paintTitle();
+}
+
+function awardRankPrize(rank) {
+  if (!rank || rank > 3) return;
+  const stamp = todayKey() + '|' + rank;
+  let claimed = '';
+  try { claimed = localStorage.getItem('tapRankPrize') || ''; } catch (e) {}
+  if (claimed === stamp) return;
+  count += RANK_PRIZE[rank - 1];
+  try { localStorage.setItem('tapRankPrize', stamp); } catch (e) {}
+  try { cnt.textContent = fmtNum(count); } catch (e) {}
+  try { updUI(); updS(); sv(); } catch (e) {}
+  shToast('🏅 榜' + rank + ' · ' + RANK_TITLES[rank - 1] + '，积分 +' + RANK_PRIZE[rank - 1]);
+}
+
+async function renderRank() {
+  const list = $('rankList');
+  list.innerHTML = '<div style="text-align:center;color:var(--sub);padding:16px;font-size:.85rem;">拉取全服数据中...</div>';
+  let ranks = [], offline = false;
+  try {
+    ranks = await rankCloudGet();
+    rankLocalSet(ranks);
+  } catch (err) {
+    offline = true;
+    ranks = rankClean(rankLocalGet());
+  }
+  if (ranks.length === 0) {
+    list.innerHTML = '<div style="text-align:center;color:var(--sub);padding:16px;font-size:.85rem;">'
+      + (offline ? '云端暂时连不上，本机也还没有成绩' : '还没有人上榜，快来抢占第一！')
+      + '</div>';
+    return;
+  }
+  list.innerHTML = '';
+
+  const rules = document.createElement('div');
+  rules.className = 'rank-rules';
+  rules.innerHTML = '🏅 <b>榜一</b> +' + fmtNum(RANK_PRIZE[0]) + ' 积分 · ' + RANK_TITLES[0]
+    + '　🏅 <b>榜二</b> +' + fmtNum(RANK_PRIZE[1]) + ' 积分 · ' + RANK_TITLES[1]
+    + '　🏅 <b>榜三</b> +' + fmtNum(RANK_PRIZE[2]) + ' 积分 · ' + RANK_TITLES[2]
+    + '<br>奖励与称号每天可领一次，按提交成绩时的排名发放';
+  list.appendChild(rules);
+
+  const myIdx = ranks.findIndex(function (r) { return r.name === playerName; });
+  if (myIdx >= 0 && myIdx < 3) {
+    setTitle(RANK_TITLES[myIdx]);
+    const me = document.createElement('div');
+    me.className = 'rank-me';
+    me.innerHTML = '你的称号：<b>' + RANK_TITLES[myIdx] + '</b>　今日榜奖 +' + fmtNum(RANK_PRIZE[myIdx]) + ' 积分';
+    list.appendChild(me);
+    awardRankPrize(myIdx + 1);
+  }
+
+  ranks.slice(0, RANK_SHOW).forEach(function (r, i) {
+    const div = document.createElement('div');
+    div.className = 'rank-item ' + (i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '');
+    const dateStr = fmtDate(r.ts);
+    const titleTag = i < 3 ? '<span class="r-title">' + RANK_TITLES[i] + '</span>' : '';
+    div.innerHTML = '<div class="r-n">' + (i + 1) + '</div>'
+      + '<div class="r-mid"><div class="r-name">' + r.name.replace(/[<>&"\'`]/g, '') + titleTag + '</div>'
+      + (dateStr ? '<div class="r-date">' + dateStr + '</div>' : '') + '</div>'
+      + '<div class="r-score">' + fmtScore(r.score) + '</div>';
+    list.appendChild(div);
+  });
+  const foot = document.createElement('div');
+  foot.style.cssText = 'text-align:center;color:var(--sub);padding:8px 0 4px;font-size:.72rem;';
+  foot.textContent = '共 ' + ranks.length + ' 条 · 榜单上限 ' + RANK_KEEP + ' 条';
+  list.appendChild(foot);
+  if (offline) {
+    const tip = document.createElement('div');
+    tip.style.cssText = 'text-align:center;color:var(--sub);padding:10px;font-size:.75rem;';
+    tip.textContent = '云端暂时连不上，正在显示本机榜';
+    list.appendChild(tip);
+  }
+}
+
+async function submitScore(name, score) {
+  if(isDevMode||devUsed){shToast('开发者模式的成绩不计入排行榜');return;}
+  const rec = {
+    name: String(name || '匿名玩家').replace(/[<>&"\'`\\]/g, '').trim().slice(0, 12) || '匿名玩家',
+    score: rankScoreStr(score),
+    ts: Date.now(),
+    nonce: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)
+  };
+  // 同一台设备每天只放行一个昵称上榜
+  const devRec = rankDevRec();
+  if (devRec && devRec.name !== rec.name) {
+    shToast('这台设备今天已用「' + devRec.name + '」上榜，换回这个昵称才能上榜');
+    return;
+  }
+  // 先落本机，网络挂了也不丢
+  rankLocalSet(rankClean(rankLocalGet().concat([rec])));
+
+  // 读 → 合并 → 排序 → 截断 → 写 → 回读确认，最多试 3 轮
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const cloud = await rankCloudGet();
+      const next = rankClean(cloud.concat([rec]));
+      const onBoard = next.some(function (r) { return r.nonce === rec.nonce; });
+      if (!onBoard) {
+        rankLocalSet(cloud);
+        shToast('成绩没进前 ' + RANK_KEEP + '，未上榜');
+        return;
+      }
+      await rankCloudSet(next);
+
+      const check = await rankCloudGet();
+      const idx = check.findIndex(function (r) { return r.nonce === rec.nonce; });
+      if (idx >= 0) {
+        rankLocalSet(check);
+        try { localStorage.setItem(RANK_DEV, JSON.stringify({ day: rankDevDay(), name: rec.name })); } catch (e) {}
+        shToast('🌟 上榜！第 ' + (idx + 1) + ' 名');
+        return;
+      }
+      lastErr = new Error('写入被覆盖');
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  console.warn('云端提交失败，已存本机:', lastErr);
+  shToast('云端连不上，成绩先存在本机');
+}
+
+// ================= 冰模式逻辑 =================
+function quitIceGame(){if(iceTimer){clearInterval(iceTimer);iceTimer=null;}isIceMode=false;iceStarted=false;iceClicks=0;$('iceHud').classList.remove('show');$('iceModal').classList.remove('show');$('iceGachaModal').classList.remove('show');}
+
+$('modeNormal').onclick=()=>{if(isIceMode&&iceStarted){shCfm("退出挑战","中途退出不仅清零本轮成绩，且不退还 5000 积分门票！确定要退出吗？",()=>{quitIceGame();shToast("⚠️ 已退出，成绩清零");$('modeNormal').className='active';$('modeIce').className='';$('rateBox').style.display='inline-block';$('statusBox').style.display='flex';updUI();});return;}quitIceGame();$('modeNormal').className='active';$('modeIce').className='';$('rateBox').style.display='inline-block';$('statusBox').style.display='flex';updUI();};
+
+$('modeIce').onclick=()=>{isIceMode=true;iceStarted=false;iceClicks=0;iceTimeLeft=30;if(iceTimer){clearInterval(iceTimer);iceTimer=null;}$('modeNormal').className='';$('modeIce').className='ice-active';$('iceModal').classList.add('show');$('iceStartPanel').style.display='flex';$('iceEndPanel').style.display='none';$('iceHud').classList.remove('show');$('rateBox').style.display='none';$('statusBox').style.display='flex';$('fB').textContent='👆️ 冰模式无加成';updUI();};
+
+$('iceCloseStart').onclick=()=>{if(iceStarted){shCfm("退出挑战","中途退出不仅清零本轮成绩，且不退还 5000 积分门票！确定要退出吗？",()=>{quitIceGame();shToast("⚠️ 已退出，成绩清零");$('modeNormal').className='active';$('modeIce').className='';$('rateBox').style.display='inline-block';$('statusBox').style.display='flex';updUI();});}else{quitIceGame();$('modeNormal').className='active';$('modeIce').className='';$('rateBox').style.display='inline-block';$('statusBox').style.display='flex';updUI();}};
+
+$('iceStartBtn').onclick=()=>{if(count<5000){shToast("⚠️ 积分不足 5000");return;}count-=5000;cnt.textContent=fmtNum(count);sv();startIceGame();};
+
+function startIceGame(){iceClicks=0;iceTimeLeft=30;iceStarted=true;$('iceClicks').textContent=0;$('iceTrueScore').textContent=0;$('iceTimer').textContent=30;$('iceModal').classList.remove('show');$('iceHud').classList.add('show');if(iceTimer)clearInterval(iceTimer);iceTimer=setInterval(()=>{iceTimeLeft--;$('iceTimer').textContent=iceTimeLeft;if(iceTimeLeft<=0){clearInterval(iceTimer);iceTimer=null;iceStarted=false;$('iceHud').classList.remove('show');$('iceEndClicks').textContent=iceClicks;$('iceEndTrue').textContent=iceClicks*10;$('iceStartPanel').style.display='none';$('iceEndPanel').style.display='flex';$('iceModal').classList.add('show');}},1000);}
+
+$('iceConfirmBtn').onclick=()=>{const earned=iceClicks*10;count+=earned;cnt.textContent=fmtNum(count);sv();quitIceGame();$('modeNormal').className='active';$('modeIce').className='';$('rateBox').style.display='inline-block';$('statusBox').style.display='flex';updUI();shToast(`获得 ${earned} 积分！`);};
+
+$('iceGachaBtn').onclick=()=>{if(iceClicks<100){shToast("点击不足100");return;}if(iceTimer){clearInterval(iceTimer);iceTimer=null;}$('iceGachaModal').classList.add('show');$('iceSlotItem').textContent="准备";$('iceGachaStartBtn').disabled=false;$('iceGachaStartBtn').textContent="开始抽奖 (100点击)";};
+
+$('iceGachaClose').onclick=()=>{if($('iceGachaStartBtn').textContent==="抽取中...")return;$('iceGachaModal').classList.remove('show');if(iceStarted&&!iceTimer&&iceTimeLeft>0){iceTimer=setInterval(()=>{iceTimeLeft--;$('iceTimer').textContent=iceTimeLeft;if(iceTimeLeft<=0){clearInterval(iceTimer);iceTimer=null;iceStarted=false;$('iceHud').classList.remove('show');$('iceEndClicks').textContent=iceClicks;$('iceEndTrue').textContent=iceClicks*10;$('iceStartPanel').style.display='none';$('iceEndPanel').style.display='flex';$('iceModal').classList.add('show');}},1000);}};
+
+$('iceGachaStartBtn').onclick=()=>{if($('iceGachaStartBtn').disabled)return;if(iceClicks<100)return;iceClicks-=100;$('iceClicks').textContent=iceClicks;$('iceTrueScore').textContent=iceClicks*10;$('iceGachaStartBtn').disabled=true;$('iceGachaStartBtn').textContent="抽取中...";const icePrizes=[{n:"+300 点击",w:20,a:()=>{iceClicks+=300;shToast("暴赚！");}},{n:"+100 点击",w:20,a:()=>{iceClicks+=100;shToast("小赚！");}},{n:"+50 点击",w:20,a:()=>{iceClicks+=50;shToast("不亏！");}},{n:"谢谢参与",w:20,a:()=>{shToast("血本无归！");}},{n:"点击翻倍",w:10,a:()=>{iceClicks*=2;shToast("翻倍！");}},{n:"扣除 200",w:10,a:()=>{iceClicks=Math.max(0,iceClicks-200);shToast("大出血！");}}];let spin=setInterval(()=>{const t=icePrizes[Math.floor(Math.random()*icePrizes.length)];$('iceSlotItem').textContent=t.n;},80);setTimeout(()=>{clearInterval(spin);let totalW=icePrizes.reduce((s,p)=>s+p.w,0),r=Math.random()*totalW,sel=icePrizes[0];for(let p of icePrizes){if(r<p.w){sel=p;break;}r-=p.w;}$('iceSlotItem').textContent=sel.n;sel.a();$('iceClicks').textContent=iceClicks;$('iceTrueScore').textContent=iceClicks*10;$('iceGachaStartBtn').textContent="再抽一次 (100点击)";$('iceGachaStartBtn').disabled=iceClicks<100;},1500);};
+
+// ================= 商店与设置 =================
+$('shopB').onclick=()=>{sBal.textContent=fmtNum(count);shopO.classList.add('show');updS();if($('t3').classList.contains('active'))renderRank();};
+$('cShop').onclick=()=>shopO.classList.remove('show');
+$('achB').onclick=()=>{renAch();updAchP();achO.classList.add('show');};
+$('cAch').onclick=()=>achO.classList.remove('show');
+$('setB').onclick=()=>{$('szS').value=bSize;$('szV').textContent=bSize+' px';$('muteT').className='tgl'+(isMute?' on':'');$('darkT').className='tgl'+(isDark?' on':'');$('nameInp').value=playerName;setO.classList.add('show');};
+$('cSet').onclick=()=>setO.classList.remove('show');
+
+// ===== 开发者模式：进入前把进度写进缓存，退出时原样读回再删掉 =====
+const DEV_SNAP_KEY = 'tapDevSnap_v1';
+function devSnapshotNow(){
+  return {
+    count: Math.floor(count), curBtn: curBtn, hasWd: !!hasWd, hasFs: !!hasFs,
+    rLv: rLv, fLv: fLv, gachaTimes: gachaTimes,
+    ticket: Math.floor(ticket), clicks: clicks,
+    achs: achs.map(function(a){ return { id: a.id, u: !!a.u }; })
+  };
+}
+function devSaveSnap(){
+  try { localStorage.setItem(DEV_SNAP_KEY, JSON.stringify(devSnapshotNow())); } catch (e) {}
+}
+function devReadSnap(){
+  try {
+    const o = JSON.parse(localStorage.getItem(DEV_SNAP_KEY) || 'null');
+    return (o && typeof o.count === 'number') ? o : null;
+  } catch (e) { return null; }
+}
+function devClearSnap(){
+  try { localStorage.removeItem(DEV_SNAP_KEY); } catch (e) {}
+}
+// 读缓存恢复进度，成功返回 true，随后删除缓存
+function devRestoreSnap(){
+  const sv2 = devReadSnap();
+  if (!sv2) return false;
+  count = Math.max(0, Math.floor(Number(sv2.count) || 0));
+  curBtn = (sv2.curBtn === 'wood' || sv2.curBtn === 'fish') ? sv2.curBtn : 'default';
+  hasWd = !!sv2.hasWd; hasFs = !!sv2.hasFs;
+  if (!hasWd && curBtn === 'wood') curBtn = 'default';
+  if (!hasFs && curBtn === 'fish') curBtn = 'default';
+  rLv = Math.max(0, Math.min(10, Number(sv2.rLv) || 0));
+  fLv = Math.max(1, Math.min(5, Number(sv2.fLv) || 1));
+  gachaTimes = Number(sv2.gachaTimes) || 0;
+  ticket = Math.max(100, Math.floor(Number(sv2.ticket) || 5000));
+  if (Number(sv2.clicks) >= 0) clicks = Math.floor(Number(sv2.clicks) || 0);
+  if (Array.isArray(sv2.achs)) sv2.achs.forEach(function(x){
+    const a = achs.find(function(y){ return y.id === x.id; });
+    if (a) a.u = !!x.u;
+  });
+  cnt.textContent = fmtNum(count);
+  if (rTimer) clearInterval(rTimer);
+  stR();
+  updUI(); updS(); renAch(); updAchP(); sv();
+  devClearSnap();
+  return true;
+}
+
+$('saveNameBtn').onclick=()=>{playerName=$('nameInp').value.trim()||'匿名玩家';$('nameInp').blur();devTapCount++;clearTimeout(devTapTimer);devTapTimer=setTimeout(()=>{devTapCount=0;},1000);if(devTapCount>=5){isDevMode=!isDevMode;devTapCount=0;if(isDevMode){shToast("🔥 开发者无限模式开启！");devUsed=true;trueDataBackup={count:count,rLv:rLv,fLv:fLv};devSaveSnap();sv();acctPaint();$('devTitle').textContent="⚠️ 开发者模式已激活 ⚠️";$('devDesc').textContent="无限点击已开启！";$('devModal').classList.add('show');}else{shToast("开发者模式已关闭");devUsed=false;if(!devRestoreSnap()){count=trueDataBackup.count;rLv=trueDataBackup.rLv;fLv=trueDataBackup.fLv;cnt.textContent=fmtNum(count);if(rTimer)clearInterval(rTimer);stR();updUI();updS();sv();devClearSnap();}$('devTitle').textContent="✅ 开发者模式已关闭 ✅";acctPaint();$('devDesc').textContent="数据已还原";$('devModal').classList.add('show');}}else{sv();shToast("昵称已修改");}};
+$('devClose').onclick=()=>{$('devModal').classList.remove('show');};
+
+function updS(){const bD=$('bDef');if(curBtn==='default'){bD.textContent='使用中';bD.className='equipped';bD.disabled=true;}else{bD.textContent='装备';bD.className='';bD.disabled=false;}const bW=$('bWd');if(hasWd){if(curBtn==='wood'){bW.textContent='使用中';bW.className='equipped';bW.disabled=true;}else{bW.textContent='装备';bW.className='';bW.disabled=false;}}else{bW.textContent='2000';bW.className='';bW.disabled=count<2000;}const bF=$('bFs');if(hasFs){if(curBtn==='fish'){bF.textContent='使用中';bF.className='equipped';bF.disabled=true;}else{bF.textContent='装备';bF.className='';bF.disabled=false;}}else{bF.textContent='5000';bF.className='';bF.disabled=count<5000;}const rCost=rLv===0?1000:Math.floor(1000*Math.pow(2.2,rLv));const bR=$('bRb');if(rLv===0){bR.textContent='1000';bR.className='';bR.disabled=count<1000;$('rD').textContent='1000 购买';}else if(rLv<10){bR.textContent=rCost;bR.className='';bR.disabled=count<rCost;$('rD').textContent=`Lv.${rLv} (升级翻倍)`;}else{bR.textContent='满级';bR.className='equipped';bR.disabled=true;$('rD').textContent='已满级';}const fCost=Math.floor(1000*Math.pow(3,fLv-1));const bFg=$('bFg');if(fLv<5){bFg.textContent=fCost;bFg.className='';bFg.disabled=count<fCost;$('fD').textContent=`Lv.${fLv} (升级翻倍)`;}else{bFg.textContent='满级';bFg.className='equipped';bFg.disabled=true;$('fD').textContent='已满级';}}
+
+$('bDef').onclick=()=>{curBtn='default';updUI();updS();sv();};
+$('bWd').onclick=()=>{if(hasWd){curBtn='wood';updUI();updS();sv();}else if(count>=2000)shCfm('购买木头','花费 2000 购买木头？',()=>{count-=2000;hasWd=true;curBtn='wood';addClk(0);updUI();updS();});};
+$('bFs').onclick=()=>{if(hasFs){curBtn='fish';updUI();updS();sv();}else if(count>=5000)shCfm('购买咸鱼','花费 5000 购买咸鱼？',()=>{count-=5000;hasFs=true;curBtn='fish';addClk(0);updUI();updS();});};
+$('bRb').onclick=()=>{const rCost=rLv===0?1000:Math.floor(1000*Math.pow(2.2,rLv));if(rLv===0&&count>=1000)shCfm('购买机器人','花费 1000 购买机器人？',()=>{count-=1000;rLv=1;addClk(0);stR();updUI();updS();});else if(rLv>0&&rLv<10&&count>=rCost)shCfm('升级机器人',`花费 ${rCost} 升级机器人？`,()=>{count-=rCost;rLv++;addClk(0);stR();updUI();updS();});};
+$('bFg').onclick=()=>{const fCost=Math.floor(1000*Math.pow(3,fLv-1));if(fLv<5&&count>=fCost)shCfm('升级手指',`花费 ${fCost} 升级手指？`,()=>{count-=fCost;fLv++;addClk(0);updUI();updS();});};
+$('szS').oninput=e=>{bSize=parseInt(e.target.value);$('szV').textContent=bSize+' px';updUI();svSt();};
+$('muteT').onclick=()=>{isMute=!isMute;$('muteT').className='tgl'+(isMute?' on':'');svSt();};
+$('darkT').onclick=()=>{isDark=!isDark;document.body.classList.toggle('light',!isDark);$('darkT').className='tgl'+(isDark?' on':'');svSt();};
+
+const tB=document.querySelectorAll('.tab');
+tB.forEach(b=>{b.onclick=()=>{tB.forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.con').forEach(c=>{c.classList.remove('active');c.style.opacity='0';});const targetCon=$(b.dataset.t);targetCon.classList.add('active');requestAnimationFrame(()=>{targetCon.style.opacity='1';});if(b.dataset.t==='t3')renderRank();};});
+
+function clearAll(){count=0;curBtn='default';hasWd=false;hasFs=false;rLv=0;fLv=1;clicks=0;ticket=5000;failStreak=0;winStreak=0;if(rTimer)clearInterval(rTimer);cnt.textContent='0';rHist=[];$('rt').textContent=0;updUI();achs.forEach(a=>a.u=false);renAch();updAchP();sv();}
+$('rstB').onclick=()=>{
+  if(isDevMode){
+    // 重置时必须真正退出开发者模式，否则无限加成还在，点几下就能刷出百亿成绩
+    isDevMode=false;devUsed=false;trueDataBackup={count:0,rLv:0,fLv:1};devClearSnap();
+    clearAll();
+    shToast("已退出开发者模式并重置");
+    return;
+  }
+  if(devUsed){
+    shCfm('清空数据','本局用过开发者模式，成绩不会上传排行榜。确定清空并重置吗？',()=>{devUsed=false;devClearSnap();clearAll();shToast("已重置");});
+    return;
+  }
+  if(count>0){
+    shCfm('清空数据',`确定要清空所有进度并重置吗？\n当前分数 ${count.toLocaleString()} 将记录在全服排行榜。`,()=>{
+      submitScore(playerName, count);
+      clearAll();
+      shToast("已重置，成绩已上传");
+    });
+  }else{
+    shCfm('清空数据','当前分数为 0，确定要直接重置吗？',()=>{clearAll();});
+  }
+};
+
+let cfmC=null;function shCfm(t,m,cb){$('cfmT').textContent=t;$('cfmM').textContent=m;cfmC=cb;cfmO.classList.add('show');}
+$('cfmN').onclick=()=>{cfmO.classList.remove('show');cfmC=null;};
+$('cfmY').onclick=()=>{if(cfmC)cfmC();cfmO.classList.remove('show');cfmC=null;};
+
+// ================= 经典抽奖 =================
+const GACHA_COST=5000;let isDrawing=false;
+const gachaBtn=$('gachaBtn'),gachaModal=$('gachaModal'),slotItem=$('slotItem'),gachaStartBtn=$('gachaStartBtn'),gachaClose=$('gachaClose'),gachaBal=$('gachaBal'),gachaAgainBtn=$('gachaAgainBtn');
+const prizes=[
+ {name:"大出血！",kind:"bleed",weight:18,action:()=>{}},
+ {name:"真倒霉！",kind:"unlucky",weight:18,action:()=>{}},
+ {name:"谢谢参与",kind:"none",weight:14,action:()=>{}},
+ {name:"小赚一笔",kind:"high",weight:20,action:()=>{addClk(10000);shToast("获得 10,000 积分！");}},
+ {name:"暴富",kind:"high",weight:10,action:()=>{addClk(50000);shToast("获得 50,000 积分！");}},
+ {name:"手指满级",kind:"high",weight:5,action:()=>{fLv=5;updUI();updS();shToast("手指直接满级！");}},
+ {name:"机器人满级",kind:"high",weight:3,action:()=>{rLv=10;stR();updUI();updS();shToast("机器人直接满级！");}},
+ {name:"极速连点",kind:"high",weight:15,action:()=>{for(let i=0;i<10;i++)setTimeout(()=>{addClk(Math.pow(2,fLv-1),true,window.innerWidth/2,window.innerHeight/2);},i*50);shToast("获得 10 次极速连点！");}},
+ {name:"积分翻倍",kind:"high",weight:10,action:()=>{count*=2;cnt.textContent=fmtNum(count);sv();shToast("当前积分翻倍！");}},
+ {name:"全套解锁",kind:"high",weight:2,action:()=>{hasWd=true;hasFs=true;curBtn='fish';updUI();updS();sv();shToast("直接解锁木头和咸鱼！");}}
+];
+// 结算：高奖指数涨门票；出血/倒霉按公式扣积分；连续两次失败降门票
+function settleGacha(p){
+  if(p.kind==='high'){
+    winStreak++; failStreak=0;
+    ticket=Math.min(1e15,Math.floor(ticket*Math.pow(1.6,winStreak)));
+    p.action();
+  } else if(p.kind==='bleed'||p.kind==='unlucky'){
+    let deduct;
+    if(p.kind==='bleed'){ deduct=ticket*2; }
+    else { const lo=Math.floor(ticket/2); deduct=lo+Math.floor(Math.random()*(ticket-lo+1)); }
+    count=Math.max(0,count-deduct);
+    failStreak++; winStreak=0;
+    if(failStreak>=2){ ticket=Math.max(100,Math.floor(ticket*0.5)); failStreak=0; }
+    p.action();
+    shToast("扣除 "+fmtNum(deduct)+" 积分");
+  } else {
+    failStreak++; winStreak=0;
+    if(failStreak>=2){ ticket=Math.max(100,Math.floor(ticket*0.5)); failStreak=0; }
+    p.action();
+  }
+  cnt.textContent=fmtNum(count); gachaBal.textContent=fmtNum(count); $('gachaTicket').textContent=fmtNum(ticket); sv();
+}
+function refreshGachaBtn(){
+  gachaBal.textContent=fmtNum(count);
+  $('gachaTicket').textContent=fmtNum(ticket);
+  gachaStartBtn.disabled=count<ticket;
+  gachaStartBtn.textContent=count<ticket?"积分不足":"开始抽奖 (门票 "+fmtNum(ticket)+")";
+}
+gachaBtn.onclick=()=>{if(isDrawing)return;gachaModal.classList.add('show');slotItem.textContent="准备";gachaAgainBtn.style.display='none';refreshGachaBtn();gachaStartBtn.onclick=startGacha;};
+gachaClose.onclick=()=>{gachaModal.classList.remove('show');};
+
+function startGacha(){if(isDrawing)return;if(count<ticket){shToast("积分不足，门票 "+fmtNum(ticket));return;}gachaTimes++;chkAch();isDrawing=true;gachaAgainBtn.style.display='none';gachaStartBtn.disabled=true;gachaStartBtn.textContent="抽取中...";const tickAudio=setInterval(()=>{if(!isMute&&aCtx.state==='running'){const osc=aCtx.createOscillator();const gain=aCtx.createGain();osc.type='square';osc.frequency.setValueAtTime(800,aCtx.currentTime);gain.gain.setValueAtTime(0.05,aCtx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,aCtx.currentTime+0.05);osc.connect(gain);gain.connect(aCtx.destination);osc.start();osc.stop(aCtx.currentTime+0.05);}},100);const spinInterval=setInterval(()=>{const randomTemp=prizes[Math.floor(Math.random()*prizes.length)];slotItem.textContent=randomTemp.name;},80);setTimeout(()=>{clearInterval(spinInterval);clearInterval(tickAudio);let totalWeight=prizes.reduce((sum,p)=>sum+p.weight,0);let random=Math.random()*totalWeight;let selectedPrize=prizes[0];for(let p of prizes){if(random<p.weight){selectedPrize=p;break;}random-=p.weight;}slotItem.textContent=selectedPrize.name;if(selectedPrize.name==="谢谢参与"){const thanksAch=achs.find(x=>x.id==='thanks');if(thanksAch&&!thanksAch.u){thanksAch.u=true;shToast("🏆 成就解锁: "+thanksAch.n);renAch();updAchP();}}if(!isMute&&aCtx.state==='running'){const osc=aCtx.createOscillator();const gain=aCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(400,aCtx.currentTime);osc.frequency.exponentialRampToValueAtTime(800,aCtx.currentTime+0.3);gain.gain.setValueAtTime(0.2,aCtx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,aCtx.currentTime+0.5);osc.connect(gain);gain.connect(aCtx.destination);osc.start();osc.stop(aCtx.currentTime+0.5);}settleGacha(selectedPrize);isDrawing=false;gachaStartBtn.textContent="收下奖励并返回";gachaStartBtn.disabled=false;gachaStartBtn.onclick=()=>{gachaModal.classList.remove('show');gachaAgainBtn.style.display='none';gachaStartBtn.onclick=startGacha;};gachaAgainBtn.style.display='block';gachaAgainBtn.disabled=count<ticket;gachaAgainBtn.textContent=count<ticket?"积分不足":"再来一次 (门票 "+fmtNum(ticket)+")";gachaAgainBtn.onclick=()=>{if(isDrawing)return;if(count<ticket){shToast("积分不足，门票 "+fmtNum(ticket));return;}startGacha();};},2000);}
+
+ld();if(devReadSnap())devRestoreSnap();if(!isDark)document.body.classList.add('light');cnt.textContent=fmtNum(count);updUI();renAch();updAchP();if(rLv>0)stR();paintTitle();
+
+/* 打开页面就静默核对一次榜单名次：进前三自动发称号与当日积分奖 */
+async function autoCheckRank(){
+  if(!playerName || playerName === '匿名玩家') return;
+  try{
+    const ranks = await rankCloudGet();
+    rankLocalSet(ranks);
+    const i = ranks.findIndex(function(r){ return r.name === playerName; });
+    if(i >= 0 && i < 3){ setTitle(RANK_TITLES[i]); awardRankPrize(i + 1); }
+  }catch(e){}
+}
+setTimeout(autoCheckRank, 1500);
+</script>
+<!-- ===== 云存档账号：MantleDB 双空间，按昵称哈希分片 ===== -->
+<script>
+const ACCT_BASE = 'https://mantledb.sh/v2/';
+// 两个独立空间，分别能装 100 个账号；按昵称哈希自动分片
+const ACCT_SHARDS = [
+  { id: 'xjh-player-01', key: 'eeb78aeb8edd606d7a729fe7755f43a070b1d38d01d970a6e41a185e6e2810f4' },
+  { id: 'xjh-player-02', key: 'e1eb26f7da2c9b67717b0dce194a8beace242fd48ae8fb56f15808015530167c' }
+];
+const ACCT_LOCAL = 'tapAcct_v1';
+const ACCT_UP_LOG = 'tapAcctUp_v1';
+const ACCT_UP_MAX = 150;   // 每台设备每天最多自动上传次数，超了只能手动点「上传」
+const ACCT_REG_LOG = 'tapAcctReg_v1';
+const ACCT_REG_MAX = 3;    // 同一台设备每天最多注册账号数
+let acctSession = null, acctLastSent = '', acctBusy = false;
+
+function acctSetTip(t){ const el = $('acctTip'); if (el) el.textContent = t; }
+
+// 本地上传计数，按自然日归零
+function acctDayKey(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function acctUpLog(){
+  try {
+    const o = JSON.parse(localStorage.getItem(ACCT_UP_LOG) || 'null');
+    if (o && o.day === acctDayKey() && typeof o.n === 'number') return o;
+  } catch (e) {}
+  return { day: acctDayKey(), n: 0 };
+}
+function acctUpCount(){ return acctUpLog().n; }
+function acctBumpUp(){
+  const o = acctUpLog(); o.n++;
+  try { localStorage.setItem(ACCT_UP_LOG, JSON.stringify(o)); } catch (e) {}
+}
+
+// 本机今日注册计数，同样按自然日归零
+function acctRegLog(){
+  try {
+    const o = JSON.parse(localStorage.getItem(ACCT_REG_LOG) || 'null');
+    if (o && o.day === acctDayKey() && typeof o.n === 'number') return o;
+  } catch (e) {}
+  return { day: acctDayKey(), n: 0 };
+}
+function acctRegCount(){ return acctRegLog().n; }
+function acctRegBump(){
+  const o = acctRegLog(); o.n++;
+  try { localStorage.setItem(ACCT_REG_LOG, JSON.stringify(o)); } catch (e) {}
+}
+
+// file:// 打开时没有 crypto.subtle，用这个兜底
+function acctPlainHash(txt){
+  let h1 = 0x811c9dc5, h2 = 0x1b873593;
+  for (let i = 0; i < txt.length; i++){
+    const c = txt.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+    h2 = Math.imul(h2 ^ c, 2654435761) >>> 0;
+  }
+  return ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+}
+async function acctDigest(txt){
+  try {
+    if (window.crypto && crypto.subtle){
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+      return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+    }
+  } catch (e) {}
+  return acctPlainHash(txt) + acctPlainHash(txt.split('').reverse().join(''));
+}
+
+function acctShardOf(key){ const n = parseInt(key.slice(-2), 16) || 0; return ACCT_SHARDS[n % ACCT_SHARDS.length]; }
+async function acctPath(nick){
+  const key = await acctDigest('tap|' + String(nick).trim().toLowerCase());
+  return { url: ACCT_BASE + acctShardOf(key).id + '/p_' + key.slice(0, 24), shard: acctShardOf(key) };
+}
+// 读：不存在返回 null
+async function acctRead(nick){
+  const p = await acctPath(nick);
+  const res = await fetch(p.url + '?t=' + Date.now(), {
+    headers: { 'X-Mantle-Key': p.shard.key }, cache: 'no-store'
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('读取失败 HTTP ' + res.status);
+  return await res.json();
+}
+async function acctWrite(nick, data){
+  const p = await acctPath(nick);
+  const res = await fetch(p.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Mantle-Key': p.shard.key },
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) throw new Error('写入失败 HTTP ' + res.status);
+  return true;
+}
+
+function acctSnap(){
+  return {
+    count: isDevMode ? trueDataBackup.count : Math.floor(count),
+    curBtn: curBtn, hasWd: !!hasWd, hasFs: !!hasFs,
+    rLv: rLv, fLv: fLv, gachaTimes: gachaTimes,
+    ticket: Math.floor(ticket), clicks: clicks,
+    achs: achs.map(function(a){ return { id: a.id, u: !!a.u }; })
+  };
+}
+function acctApply(s){
+  if (!s) return;
+  count = Math.max(0, Math.floor(Number(s.count) || 0));
+  curBtn = (s.curBtn === 'wood' || s.curBtn === 'fish') ? s.curBtn : 'default';
+  hasWd = !!s.hasWd; hasFs = !!s.hasFs;
+  if (!hasWd && curBtn === 'wood') curBtn = 'default';
+  if (!hasFs && curBtn === 'fish') curBtn = 'default';
+  rLv = Math.max(0, Math.min(10, Number(s.rLv) || 0));
+  fLv = Math.max(1, Math.min(5, Number(s.fLv) || 1));
+  gachaTimes = Number(s.gachaTimes) || 0;
+  ticket = Math.max(100, Math.floor(Number(s.ticket) || 5000));
+  if (Number(s.clicks) >= 0) clicks = Math.floor(Number(s.clicks) || 0);
+  if (Array.isArray(s.achs)) s.achs.forEach(function(x){
+    const a = achs.find(function(y){ return y.id === x.id; });
+    if (a) a.u = !!x.u;
+  });
+  cnt.textContent = fmtNum(count);
+  if (rTimer) clearInterval(rTimer);
+  stR();
+  updUI(); updS(); renAch(); updAchP(); sv();
+  if (typeof refreshGachaBtn === 'function' && gachaModal.classList.contains('show')) refreshGachaBtn();
+  acctLastSent = JSON.stringify(acctSnap());
+}
+
+function acctSaveSession(){ try { localStorage.setItem(ACCT_LOCAL, JSON.stringify(acctSession)); } catch (e) {} }
+function acctLoadSession(){
+  try {
+    const d = JSON.parse(localStorage.getItem(ACCT_LOCAL) || 'null');
+    if (d && d.nick && d.hash) acctSession = d;
+  } catch (e) {}
+}
+function acctPaint(){
+  // 开发者模式：上传按钮置灰，提示成绩与存档都不许上传
+  var devLock = isDevMode || devUsed;
+  var upB = $('acctUp');
+  if (upB){
+    upB.disabled = false;
+    upB.style.opacity = devLock ? '.45' : '1';
+    upB.style.cursor = devLock ? 'not-allowed' : 'pointer';
+    upB.setAttribute('aria-disabled', devLock ? 'true' : 'false');
+    upB.title = devLock ? '开发者模式中不能上传存档' : '立即上传存档';
+  }
+  if (devLock){
+    acctSetTip('⚠️ 开发者模式中：存档不能上传，成绩也不上榜');
+    return;
+  }
+  if (acctSession){
+    const left = Math.max(0, ACCT_UP_MAX - acctUpCount());
+    acctSetTip(left > 0
+      ? '已登录：' + acctSession.nick + ' · 今日自动同步剩 ' + left + ' 次'
+      : '已登录：' + acctSession.nick + ' · 今日自动同步已用完，点「上传」手动同步');
+    const n = $('acctName'); if (n && !n.value) n.value = acctSession.nick;
+  } else {
+    acctSetTip('未登录 · 换设备也能接着玩');
+  }
+}
+function acctBindName(nick){
+  playerName = nick;
+  const inp = $('nameInp'); if (inp) inp.value = nick;
+  sv();
+}
+
+async function acctRegister(){
+  if (acctBusy) return;
+  const nick = ($('acctName').value || '').trim();
+  const pw = $('acctPw').value || '';
+  if (nick.length < 2) { shToast('昵称至少 2 个字'); return; }
+  if (pw.length < 4) { shToast('口令至少 4 位'); return; }
+  if (acctRegCount() >= ACCT_REG_MAX) {
+    acctSetTip('这台设备今天已注册 ' + ACCT_REG_MAX + ' 个账号，明天再来');
+    shToast('本机今天注册满了，换个设备或明天再试');
+    return;
+  }
+  acctBusy = true; acctSetTip('注册中…');
+  try {
+    if (await acctRead(nick)) { acctSetTip('这个昵称已经被注册了'); shToast('昵称已被占用'); return; }
+    const hash = await acctDigest('tap-pw|' + nick.toLowerCase() + '|' + pw);
+    await acctWrite(nick, { nick: nick, hash: hash, ver: 1, ts: Date.now(), save: acctSnap() });
+    acctSession = { nick: nick, hash: hash };
+    acctRegBump();
+    acctSaveSession();
+    acctBindName(nick);
+    $('acctPw').value = '';
+    acctLastSent = JSON.stringify(acctSnap());
+    acctPaint();
+    shToast('☁️ 注册成功，存档已上传');
+  } catch (e) {
+    acctSetTip('网络出错，稍后再试');
+    shToast('注册失败，云端连不上');
+  } finally { acctBusy = false; }
+}
+
+async function acctLogin(){
+  if (acctBusy) return;
+  const nick = ($('acctName').value || '').trim();
+  const pw = $('acctPw').value || '';
+  if (nick.length < 2) { shToast('先填昵称'); return; }
+  if (pw.length < 1) { shToast('先填口令'); return; }
+  acctBusy = true; acctSetTip('登录中…');
+  try {
+    const data = await acctRead(nick);
+    if (!data) { acctSetTip('账号不存在，先注册'); shToast('账号不存在'); return; }
+    const hash = await acctDigest('tap-pw|' + nick.toLowerCase() + '|' + pw);
+    if (data.hash !== hash) { acctSetTip('口令不对'); shToast('口令不对'); return; }
+    acctSession = { nick: data.nick || nick, hash: data.hash };
+    acctSaveSession();
+    acctBindName(acctSession.nick);
+    $('acctPw').value = '';
+    const cloudCount = data.save ? Math.floor(Number(data.save.count) || 0) : 0;
+    if (count > 0 && cloudCount !== count){
+      shCfm('恢复云端存档', '云端分数 ' + fmtNum(cloudCount) + '，会覆盖本机当前进度，继续吗？', function(){
+        acctApply(data.save);
+        acctPaint();
+        shToast('☁️ 已恢复云端存档');
+      });
+    } else {
+      acctApply(data.save);
+      acctPaint();
+      shToast('☁️ 登录成功');
+    }
+  } catch (e) {
+    acctSetTip('网络出错，稍后再试');
+    shToast('登录失败，云端连不上');
+  } finally { acctBusy = false; }
+}
+
+async function acctUpload(manual){
+  if (acctBusy) return;
+  // 开发者模式下的进度是改出来的，绝不允许写进云端存档
+  if (isDevMode || devUsed) {
+    acctPaint();
+    shToast('⚠️ 开发者模式中不能上传存档');
+    return;
+  }
+  if (!acctSession) { if (manual) shToast('先注册或登录'); return; }
+  if (!manual && acctUpCount() >= ACCT_UP_MAX) { acctPaint(); return; }
+  acctBusy = true;
+  try {
+    await acctWrite(acctSession.nick, {
+      nick: acctSession.nick, hash: acctSession.hash, ver: 1, ts: Date.now(), save: acctSnap()
+    });
+    acctBumpUp();
+    acctLastSent = JSON.stringify(acctSnap());
+    acctPaint();
+    if (manual) shToast('☁️ 存档已上传');
+  } catch (e) {
+    acctSetTip('上传失败，稍后自动重试');
+    if (manual) shToast('上传失败，云端连不上');
+  } finally { acctBusy = false; }
+}
+
+acctLoadSession();
+acctPaint();
+$('acctReg').onclick = acctRegister;
+$('acctLogin').onclick = acctLogin;
+$('acctUp').onclick = function(){ acctUpload(true); };
+$('setB').addEventListener('click', function(){
+  if (!acctSession && playerName && playerName !== '匿名玩家') $('acctName').value = playerName;
+  acctPaint();
+});
+
+// 每 45 秒：存档有变化、且已登录，就自动同步一次
+setInterval(function(){
+  if (!acctSession || acctBusy || isDevMode || devUsed) return;
+  if (document.visibilityState === 'hidden') return;
+  if (JSON.stringify(acctSnap()) === acctLastSent) return;
+  acctUpload(false);
+}, 45000);
+
+// ================= 输入框光标修复：口令/昵称永远按输入顺序追加 =================
+// 移动端在带 transform 的面板里，光标可能被顶到最前面，导致 123456 变成 654321。
+function acctCaret(el, pos){
+  try { el.setSelectionRange(pos, pos); } catch (e) {}
+}
+function acctBindInput(el, forceEndOnClick){
+  if (!el || el.dataset.caretFix === '1') return;
+  el.dataset.caretFix = '1';
+  el.setAttribute('autocapitalize', 'off');
+  el.setAttribute('autocorrect', 'off');
+  el.setAttribute('spellcheck', 'false');
+  el.dataset.prevVal = el.value || '';
+
+  // 中文/英文输入法插入前拦一次：光标在 0 位时强制追加到末尾
+  el.addEventListener('beforeinput', function(e){
+    if (e.inputType === 'insertText'){
+      if (el.selectionStart === 0 && el.selectionEnd === 0 && el.value.length > 0){
+        e.preventDefault();
+        el.value = el.value + (e.data == null ? '' : e.data);
+        acctCaret(el, el.value.length);
+        el.dataset.prevVal = el.value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    } else if (e.inputType === 'deleteContentBackward'){
+      // 光标卡在 0 位按退格不会删东西，改成删最后一个字符
+      if (el.selectionStart === 0 && el.selectionEnd === 0 && el.value.length > 0){
+        e.preventDefault();
+        el.value = el.value.slice(0, -1);
+        acctCaret(el, el.value.length);
+        el.dataset.prevVal = el.value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+  });
+
+  el.addEventListener('focus', function(){
+    const panel = el.closest('.panel'); if (panel) panel.classList.add('typing');
+    setTimeout(function(){ if (el.value) acctCaret(el, el.value.length); }, 30);
+  });
+  el.addEventListener('blur', function(){
+    const panel = el.closest('.panel'); if (panel) panel.classList.remove('typing');
+  });
+
+  if (forceEndOnClick){
+    el.addEventListener('click', function(){
+      if (el.value.length && el.selectionStart === 0 && el.selectionEnd === 0) acctCaret(el, el.value.length);
+    });
+  }
+
+  // 兜底：万一新字符还是被插到了最前面，立刻纠正顺序
+  el.addEventListener('input', function(){
+    const prev = el.dataset.prevVal || '';
+    if (el.value.length === prev.length + 1 && el.value.slice(1) === prev){
+      el.value = prev + el.value.charAt(0);
+      acctCaret(el, el.value.length);
+    }
+    el.dataset.prevVal = el.value;
+  });
+}
+['acctPw', 'acctName', 'nameInp'].forEach(function(id){ acctBindInput($(id), id === 'acctPw'); });
+
+// ================= 更新公告（主页入口，红点提示未读） =================
+const NEWS_SEEN = 'tapNewsSeen_v2';
+const NEWS_VER = '3.2';
+function newsDay(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function newsSeenToday(){
+  try { return localStorage.getItem(NEWS_SEEN) === NEWS_VER + '_' + newsDay(); } catch (e) { return false; }
+}
+function newsMarkSeen(){
+  try { localStorage.setItem(NEWS_SEEN, NEWS_VER + '_' + newsDay()); } catch (e) {}
+}
+function newsPaint(){
+  const b = $('newsBtn'); if (!b) return;
+  b.classList.toggle('unread', !newsSeenToday());
+}
+if ($('newsBtn')){
+  $('newsBtn').onclick = function(){ newsO.classList.add('show'); };
+  $('cNews').onclick = function(){
+    newsO.classList.remove('show');
+    newsMarkSeen();
+    newsPaint();
+  };
+  newsPaint();
+  // 刚进主页就自动弹一次，关掉后当天不再弹
+  if (!newsSeenToday()) setTimeout(function(){ newsO.classList.add('show'); }, 600);
+}
+</script>
+<!-- ===== 护眼提醒：连续用眼 30 分钟 ===== -->
+<style>
+#eyeTip{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;
+  background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#eyeTip.show{display:flex}
+#eyeCard{width:100%;max-width:320px;padding:22px 20px 16px;border-radius:20px;text-align:center;color:#fff;
+  background:linear-gradient(180deg,#48d17c,#1f9a52);
+  box-shadow:0 18px 44px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.45);animation:eyeIn .28s ease}
+@keyframes eyeIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+#eyeCard h3{margin:0 0 9px;font-size:1rem;letter-spacing:.3px}
+#eyeCard p{margin:0 0 16px;font-size:.84rem;line-height:1.65;opacity:.96}
+#eyeOk{width:100%;padding:11px;border:none;border-radius:12px;background:#fff;color:#1c8b49;
+  font-size:.9rem;font-weight:800;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.16)}
+#eyeOk:active{transform:scale(.98)}
+</style>
+<div id="eyeTip"><div id="eyeCard">
+  <h3>🌿 老谢提醒你</h3>
+  <p>你已经连续用眼 30 分钟，眺望一下远方</p>
+  <button id="eyeOk">我知道了</button>
+</div></div>
+<script>
+(function(){
+  var LIMIT = 30 * 60, used = 0, open = false;
+  var tip = document.getElementById('eyeTip');
+  function show(){
+    if (open) return;
+    open = true; used = 0; tip.classList.add('show');
+  }
+  function hide(){ open = false; tip.classList.remove('show'); }
+  window.showEyeTip = show;
+  document.getElementById('eyeOk').onclick = hide;
+  setInterval(function(){
+    if (open) return;
+    if (document.visibilityState === 'hidden') return;
+    if (document.getElementById('eyeTip').classList.contains('show')) return;
+    used++;
+    if (used >= LIMIT) show();
+  }, 1000);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) used = 0; });
+})();
+</script>
+</body>
+
+</html>
