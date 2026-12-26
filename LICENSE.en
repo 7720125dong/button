@@ -1,68 +1,73 @@
-Bubble-Pop Clicker Game — Custom Open-Source License (DL-LOCAL-1.0)
-解压小游戏 · 自定义开源许可（DL-LOCAL-1.0）
-=====================================================================
+Custom License for the "Relaxing Mini-Games" Series
+DL-LOCAL-1.0 (Version 2 - Strengthened)
+Copyright holder: 7720125dong (the "Author")
+Scope: all source code, pages, text, artwork, audio and documents in this repository and its subdirectories (the "Work")
 
-Copyright (c) 2026 7720125dong
-Original site / 原版地址: https://7720125dong.github.io/games/
+[Please read]
+This is NOT a standard open-source license such as MIT / Apache / GPL. It is a custom license:
+you MAY read it, learn from it, and modify it freely for your own local, offline play,
+but you may NOT freeload on the Author's online services, remove the Author's attribution, or use it commercially.
+If you need a "do anything" MIT-style grant, do not use this Work.
 
-In one sentence / 一句话说明:
-  OK — Play it, modify it, use it locally for free.
-       本地随便玩、随便改、免费拿去用。
-  NOT OK — Want a leaderboard or chat room? Build your own backend.
-           想要排行榜、聊天室，请自己搭后端，不许直接连我这里。
+Section 1  Definitions / 一、定义
+1.1 "Work": the web games published by the Author in this repository, including all source code, styles, scripts, text, images, audio, announcements and this license text.
+1.2 "Derivative Work": any result created from the Work by copying, modifying, translating, splitting, merging or repackaging it.
+1.3 "Online Services": server-side capabilities built and operated by the Author, including but not limited to leaderboard submission endpoints, chat-room endpoints, cloud-save endpoints, account systems, and their databases, keys and quotas.
+1.4 "Commercial Use": any use aimed at direct or indirect economic benefit, including sale, paid download, membership or advertising monetization, bundling with goods or services, commercial promotion, and internal commercial deployment.
+1.5 "Attribution Information": the Author's name, project name, repository address, this license text, and in-page source notices such as "项目迭代历程 / 更新公告".
 
----------------------------------------------------------------------
-Section 1 / 一、Permitted Uses（允许做的事）
----------------------------------------------------------------------
-1.1 Download, save and copy the HTML / JS / CSS code of this project.
-1.2 Open, play, modify and create derivative works on your own computer or phone.
-1.3 Study and research the code for personal, non-commercial purposes.
-1.4 Redistribute modified versions, provided the attribution and this license are kept.
+Section 2  Grant / 二、授权（你可以做的事）
+2.1 Download, copy and install the Work, and run or play it on your own devices.
+2.2 Modify the Work for personal study, research or entertainment, and run the resulting Derivative Work locally.
+2.3 Read and quote the Work's code for learning purposes with source credit.
+2.4 Share the Work (including modified versions) with others on a non-commercial basis, provided ALL conditions in Section 3 are met in full.
 
----------------------------------------------------------------------
-Section 2 / 二、Conditions You Must Follow（必须遵守的条件）
----------------------------------------------------------------------
-2.1 Keep the attribution / 保留署名
-    Do not delete or alter the author's marks on the page, the "项目迭代历程" notice, this license file, or any text containing the original site address. When republishing, state: "Based on the bubble-pop game by 7720125dong / 基于 7720125dong 的解压小游戏修改".
+Section 3  Conditions / 三、条件（分享或发布时必须同时满足）
+3.1 Keep attribution. Do not delete, obscure or alter any Attribution Information listed in 1.5. A modified version must prominently state "modified from the Relaxing Mini-Games series by 7720125dong".
+3.2 Bring your own backend. Any online feature such as leaderboards, chat rooms or cloud saves must run on servers and databases that you build and operate yourself, with your own endpoint addresses and keys.
+3.3 Disconnect from the Author's services. You must remove or replace every endpoint address, key and call in the Work that points at the Author's Online Services. You must not request, consume, proxy, mirror, relay, batch-submit to, script-simulate against, or otherwise bypass the Author's Online Services in any way.
+3.4 No impersonation. Do not publish Derivative Works in the Author's name or in any way that is likely to make others believe they are officially released by the Author, including identical or similar names, icons, page style or repository description.
+3.5 Ship this license. Any distribution must include this license text unchanged; do not delete or replace it.
+3.6 No sublicensing. Do not license the Work or a Derivative Work under any other license, or present it as your own original work.
+3.7 Lawful use only. Do not use the Work for anything unlawful, infringing, or harmful to network security.
 
-2.2 Bring your own backend / 后端自理
-    The front-end code is free, but it grants NO right to use any cloud service of the author. If you want leaderboards, cloud saves or a chat room, you must:
-      - register your own backend service (Supabase or others);
-      - use your own project URL, your own keys, your own endpoints (Edge Functions);
-      - not call the author's endpoints, keys, project URLs or data.
-    In short: local play is yours, online leaderboards you build yourself.
+Section 4  Prohibitions / 四、明确禁止
+4.1 Commercial Use of the Work or any Derivative Work is prohibited; Commercial Use requires prior written permission from the Author (see Section 9).
+4.2 Uploading the Work in whole or in substantial part to app stores, mini-program platforms, software download sites, resource aggregators, paid communities, or file-sharing funnel pages for distribution or monetization is prohibited.
+4.3 Distributing the Work after deleting this license, or claiming that deleting the license removes its obligations, is prohibited.
+4.4 Circumventing, cracking, bypassing or assisting others to bypass the technical protection measures in the Work is prohibited. This includes, without limitation, forging request origins, forging or stealing signing keys, replaying requests, batch score farming, and attacking or stress-testing the Author's servers. Such conduct is both a breach of this license and an infringement of the Author's lawful rights.
+4.5 Using the Work's name or the Author's name for fraud, traffic diversion, account selling or false advertising is prohibited.
 
-2.3 No impersonation / 不得冒用身份
-    Do not publish under the author's name, do not claim to be the original, and do not fake version numbers or changelogs to pass yourself off as the official release.
+Section 5  Breach and Termination / 五、违约与终止
+5.1 If you breach any term of this license, all rights granted to you terminate automatically, without further notice.
+5.2 After termination you must immediately stop using the Work and delete all copies of the Work and Derivative Works. For anything already published, you must take it down, delete it and stop distribution within 7 days of the Author's request.
+5.3 The Author may demand cessation of the infringement, elimination of effects and compensation for losses, and reserves the right to file platform complaints, send takedown notices and pursue legal remedies.
+5.4 A breaching party may be regranted this license after fully curing the breach and obtaining the Author's written confirmation.
 
-2.4 Commercial use requires permission / 商业用途需授权
-    Selling, paid downloads, ad monetization or paid in-game items based on this project (including modified versions) are not allowed without prior written permission from the author.
+Section 6  Reservation of Rights / 六、权利保留
+6.1 This license grants only the rights expressly listed in Section 2. All other rights, including reproduction, distribution, communication through information networks, adaptation, compilation, authorship and integrity of the Work, are reserved by the Author.
+6.2 The Author may release new versions under new license terms; already distributed versions are not retroactively revoked, but new versions are governed by the new terms.
+6.3 The Author may modify, suspend or shut down the Online Services at any time without liability for consequences to users.
 
----------------------------------------------------------------------
-Section 3 / 三、Strictly Prohibited（明确禁止的事）
----------------------------------------------------------------------
-3.1 Deploying to the public web while the page still points at the author's backend / keys / database (i.e. freeloading the author's server and leaderboard).
-3.2 Republishing after removing the attribution, this license or the original site address.
-3.3 Using this project for phishing or scam pages, or distributing it through app stores or mini-program platforms.
-3.4 Continuing to distribute the code after deleting this license file.
+Section 7  Disclaimer and Limitation of Liability / 七、免责与责任限制
+7.1 The Work is provided "as is", without any express or implied warranty, including merchantability, fitness for a particular purpose and non-infringement.
+7.2 The Author is not liable for any direct or indirect loss arising from use of or inability to use the Work, including data loss, device damage and lost profits.
+7.3 The Author does not guarantee that the Online Services remain available, that data will not be lost, or that scores will not be cleared.
 
----------------------------------------------------------------------
-Section 4 / 四、Disclaimer（免责声明）
----------------------------------------------------------------------
-The project is provided "AS IS", without any express or implied warranty. The author is not liable for any data loss, account issues, device problems or other damages arising from use of this project or its modified versions. Cloud services (leaderboards, chat room, etc.) may change or stop at any time due to free-tier limits or provider policy changes, and the author does not guarantee availability or permanent data retention.
+Section 8  Miscellaneous / 八、其他
+8.1 This license is governed by the laws of the People's Republic of China as to formation, validity, interpretation and dispute resolution.
+8.2 Disputes shall first be resolved through negotiation; failing that, they shall be submitted to a competent people's court at the Author's place of residence.
+8.3 If any provision is held invalid or unenforceable, the remaining provisions remain in effect.
+8.4 This license is the entire agreement regarding the Work and supersedes any prior oral or written statement.
+8.5 By downloading, copying, running, modifying or distributing the Work, you are deemed to have read, understood and accepted this license in full.
 
----------------------------------------------------------------------
-Section 5 / 五、Termination（许可的终止）
----------------------------------------------------------------------
-Violation of any clause above terminates this license automatically. You must stop using the project and delete all copies immediately. The author reserves the right to pursue liability.
+Section 9  Contact and Licensing Requests / 九、联系与授权申请
+For commercial licensing, bulk licensing or any permission beyond Section 2, open an Issue on the platform hosting this repository (GitHub: 7720125dong) or contact the Author, stating the scenario, scope and term. Use is permitted only after written approval.
 
----------------------------------------------------------------------
-Appendix / 附：How to use a leaderboard legally（如何合法使用排行榜）
----------------------------------------------------------------------
-A.1 Copy the front-end code and remove or replace the backend addresses inside it (Supabase project URL, publishable key, Edge Function URL).
-A.2 Register your own Supabase (or other) project and create your own tables.
-A.3 Point the front end at your own endpoints and deploy to your own repository or server.
-A.4 Player data and scores are stored by your own backend, unrelated to the original author.
+Appendix A  How to legally have a leaderboard / 附录 A 如何"合法"地拥有一个排行榜
+A.1 Create a score table in your own Supabase or other backend (suggested fields: game_type, nickname, score, created_at).
+A.2 Write your own submission endpoint and allow only requests originating from your own site.
+A.3 Replace every endpoint address and key in the Work that points at the Author's service with your own.
+A.4 Never call, proxy or cache the Author's endpoints from your pages, and never share or resell the Author's keys.
 
-Final interpretation of this license belongs to the author.
-本许可最终解释权归作者所有。
+(This English version corresponds to the Chinese LICENSE. In case of ambiguity, the Chinese version prevails.)
