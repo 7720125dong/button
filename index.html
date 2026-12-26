@@ -203,7 +203,7 @@ body.light .home-desc span{color:#00838f}
   <div class="home-logo">🔘 解压点击器</div>
   <div class="home-desc">最纯粹的点击体验，享受解压的快感。<br>升级你的装备，挑战 <span>极限冰冰冰</span> 模式吧！</div>
   <button class="home-start-btn" id="enterGameBtn">进入游戏</button>
-  <button class="home-news-btn" id="newsBtn"><span class="dot"></span>📢 更新公告 · V3.2</button>
+  <button class="home-news-btn" id="newsBtn"><span class="dot"></span>📢 更新公告 · V3.3</button>
 </div>
 <div class="toast" id="toast">🏆 成就解锁：<span id="tName"></span></div>
 <div class="mode-tabs">
@@ -269,7 +269,7 @@ body.light .home-desc span{color:#00838f}
     <div class="gacha-close-text" id="iceGachaClose" style="color:#80deea;">暂不抽奖，返回</div>
   </div>
 </div>
-<div class="overlay" id="shopO"><div class="panel"><div style="display:flex;justify-content:space-between;margin-bottom:12px;flex-shrink:0;"><h2 style="color:var(--accent);font-size:1.1rem">🛍️ 商店</h2><div style="color:var(--accent);background:rgba(255,215,100,.1);padding:2px 10px;border-radius:12px;font-size:0.8rem">余额: <span id="sBal">0</span></div></div><div class="tabs"><button class="tab active" data-t="t1">解压按钮</button><button class="tab" data-t="t2">升级功能</button><button class="tab" data-t="t3">全服排行</button></div><div class="con active" id="t1"><div class="item"><div class="icon">🔘</div><div class="desc"><b>默认按钮</b>“波”声</div><button id="bDef">装备</button></div><div class="item"><div class="icon">🪵</div><div class="desc"><b>木头</b>“哒”声</div><button id="bWd">2000</button></div><div class="item"><div class="icon">🐟</div><div class="desc"><b>咸鱼</b>“啪”声</div><button id="bFs">5000</button></div></div><div class="con" id="t2"><div class="item"><div class="icon">🤖</div><div class="desc"><b>自动点击机器人</b><span id="rD">1000 购买</span></div><button id="bRb">1000</button></div><div class="item"><div class="icon">👆️</div><div class="desc"><b>手指点击升级</b><span id="fD">升级 1000</span></div><button id="bFg">升级</button></div></div><div class="con" id="t3"><div class="rank-list" id="rankList"></div></div><button class="close" id="cShop">关闭商店</button></div></div>
+<div class="overlay" id="shopO"><div class="panel"><div style="display:flex;justify-content:space-between;margin-bottom:12px;flex-shrink:0;"><h2 style="color:var(--accent);font-size:1.1rem">🛍️ 商店</h2><div style="color:var(--accent);background:rgba(255,215,100,.1);padding:2px 10px;border-radius:12px;font-size:0.8rem">余额: <span id="sBal">0</span></div></div><div class="tabs"><button class="tab active" data-t="t1">解压按钮</button><button class="tab" data-t="t2">升级功能</button><button class="tab" data-t="t3">全服排行</button></div><div class="con active" id="t1"><div class="item"><div class="icon">🔘</div><div class="desc"><b>默认按钮</b>“波”声</div><button id="bDef">装备</button></div><div class="item"><div class="icon">🪵</div><div class="desc"><b>木头</b>“哒”声</div><button id="bWd">2000</button></div><div class="item"><div class="icon">🐟</div><div class="desc"><b>咸鱼</b>“啪”声</div><button id="bFs">5000</button></div></div><div class="con" id="t2"><div class="item"><div class="icon">🤖</div><div class="desc"><b>自动点击机器人</b><span id="rD">1000 购买</span></div><button id="bRb">1000</button></div><div class="item"><div class="icon">👆️</div><div class="desc"><b>手指点击升级</b><span id="fD">升级 1000</span></div><button id="bFg">升级</button></div></div><div class="con" id="t3"><div id="rankRule" style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,215,100,.07);border:1px solid rgba(255,215,100,.22);color:var(--sub);font-size:.72rem;line-height:1.7;max-height:140px;overflow:auto"><b style="color:var(--accent)">📋 排行榜规则</b><br>1. 一个昵称只留一条记录，<b style="color:var(--accent)">只保留最高分</b>；本局比历史最高低或持平不会覆盖，只提示保留最高分。<br>2. 昵称 1–12 字，留空按「匿名玩家」；改名等于换人，成绩不合并。<br>3. 成绩按伤害值从高到低排，全服榜最多显示 50 条，榜前三有专属称号与每日积分奖。<br>4. 同一台设备每天只允许一个昵称上榜，防一人开多号占榜。<br>5. 登录后 <b style="color:var(--accent)">24 小时自动退出</b>：今晚 19 点登录，明晚 19 点到期，需重新登录。<br>6. 开发者模式的成绩不上榜；成绩只认服务端校验通过的提交，外部直写已关闭。</div><div class="rank-list" id="rankList"></div></div><button class="close" id="cShop">关闭商店</button></div></div>
 <div class="overlay" id="achO"><div class="panel"><div class="ach-h"><span>🏆 成就大厅</span><span class="ach-p" id="achP">0 / 0</span></div><div class="ach-l" id="achL"></div><button class="close" id="cAch">关闭</button></div></div>
 <div class="overlay" id="setO">
   <div class="panel">
@@ -286,12 +286,13 @@ body.light .home-desc span{color:#00838f}
           <button id="acctReg" style="flex:1;padding:7px;border-radius:8px;border:1px solid rgba(255,215,100,.35);background:rgba(255,215,100,.12);color:var(--accent);font-weight:700;font-size:.75rem;cursor:pointer">注册</button>
           <button id="acctLogin" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--btn);color:var(--txt);font-weight:700;font-size:.75rem;cursor:pointer">登录</button>
           <button id="acctUp" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--btn);color:var(--txt);font-weight:700;font-size:.75rem;cursor:pointer">上传</button>
+          <button id="acctOut" style="flex:1;padding:7px;border-radius:8px;border:1px solid rgba(255,120,120,.4);background:rgba(255,120,120,.12);color:#ff8f8f;font-weight:700;font-size:.75rem;cursor:pointer">退出</button>
         </div>
       </div>
       <div class="set-i"><div><div class="set-t">按钮大小</div><div class="set-d">调整主按钮尺寸</div></div><div class="slide"><input type="range" id="szS" min="100" max="260" value="170"><span id="szV" style="font-size:.7rem;color:var(--accent)">170 px</span></div></div>
       <div class="set-i"><div><div class="set-t">静音模式</div><div class="set-d">关闭所有音效</div></div><div class="tgl" id="muteT"></div></div>
       <div class="set-i"><div><div class="set-t">暗色模式</div><div class="set-d">深色/浅色主题</div></div><div class="tgl on" id="darkT"></div></div>
-      <div class="set-i"><div><div class="set-t">当前版本</div><div class="set-d">解压点击器 V3.2</div></div><span style="background:linear-gradient(180deg,#fff3b0,#ffd700 40%,#e6a700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:.95rem;">V3.2</span></div>
+      <div class="set-i"><div><div class="set-t">当前版本</div><div class="set-d">解压点击器 V3.3</div></div><span style="background:linear-gradient(180deg,#fff3b0,#ffd700 40%,#e6a700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:.95rem;">V3.3</span></div>
       <div class="set-i"><div><div class="set-t">清空数据</div><div class="set-d">重置游戏并上传云端成绩</div></div><button class="danger" id="rstB">重置</button></div>
     </div>
     <button class="close" id="cSet">完成</button>
@@ -300,8 +301,19 @@ body.light .home-desc span{color:#00838f}
 <div class="overlay" id="cfmO"><div class="panel confirm"><h3 id="cfmT">确认</h3><p id="cfmM"></p><div class="act"><button class="no" id="cfmN">取消</button><button class="yes" id="cfmY">确认</button></div></div></div>
 <div class="overlay" id="newsO" style="z-index:9500;">
   <div class="panel">
-    <div class="ach-h" style="flex-shrink:0;"><span>📢 更新公告</span><span class="ach-p">V3.2</span></div>
+    <div class="ach-h" style="flex-shrink:0;"><span>📢 更新公告</span><span class="ach-p">V3.3</span></div>
     <div class="news-list">
+      <div class="news-v">
+        <div class="news-tag"><span>V3.3 更新</span><span>2026-12-26</span></div>
+        <ul>
+          <li>📋 排行榜规则直接写进「全服排行」页：同名只留最高分、榜上限 50 条、登录 24 小时过期、每台设备每天一个昵称</li>
+          <li>🥇 同一昵称多次提交只保留最高分：本局更低会提示「历史最高 X，榜上保留最高分」，不会覆盖成绩</li>
+          <li>🚪 新增「退出登录」按钮（设置 → 云存档账号 → 退出），退出即停止云同步、昵称回到匿名玩家</li>
+          <li>⏰ 登录满 24 小时自动退出登录：今晚 19 点登录，明晚 19 点到期</li>
+          <li>🛡 成绩改由服务端校验签名后写入，外部匿名已无法直接写榜</li>
+          <li>☁️ 排行榜数据整体迁到新云端，旧成绩全部搬过来了（不再出现空榜）</li>
+        </ul>
+      </div>
       <div class="news-v">
         <div class="news-tag"><span>V3.2 更新</span><span>2026-12-23</span></div>
         <ul>
@@ -327,6 +339,12 @@ body.light .home-desc span{color:#00838f}
       <div class="news-v bug">
         <div class="news-tag"><span>🐞 Bug 修复日志</span><span>持续更新</span></div>
         <ul>
+          <li><b>2026-12-26</b> · 修复榜单可被外部匿名直接写入（已收回匿名写权限，改成服务端签名校验后入库）</li>
+          <li><b>2026-12-26</b> · 修复同一个昵称重复占多行（历史迁移与旧逻辑残留），现在同名只保留最高分</li>
+          <li><b>2026-12-26</b> · 修复提交成绩提示「连不上」：跨域预检缺少 apikey / authorization 头被浏览器拦掉</li>
+          <li><b>2026-12-26</b> · 修复页面缓存旧版导致提交后榜单没变化（强刷或加 ?t= 参数即可）</li>
+          <li><b>2026-12-24</b> · 修复云端长时间没人访问会被暂停（GitHub Actions 每天定时保活一次）</li>
+          <li><b>2026-12-20</b> · 修复换云端后旧榜成绩没跟着迁，新榜一片空白</li>
           <li><b>2026-12-23</b> · 修复退出开发者模式后积分和升级全部归零（进入时先把进度存进缓存，退出时原样读回，在开发者模式里刷新也不会丢）</li>
           <li><b>2026-12-23</b> · 修复输入口令时光标跳到开头，导致「123456」输成「654321」</li>
           <li><b>2026-12-23</b> · 修复光标停在第 0 位按退格删不掉字符的问题</li>
@@ -600,6 +618,13 @@ async function renderRank() {
   }
 }
 
+function rankBetter(a, b) {
+  a = String(a == null ? '0' : a).replace(/\D/g, '') || '0';
+  b = String(b == null ? '0' : b).replace(/\D/g, '') || '0';
+  if (a.length !== b.length) return a.length > b.length;
+  return a > b;
+}
+
 async function submitScore(name, score) {
   if(isDevMode||devUsed){shToast('开发者模式的成绩不计入排行榜');return;}
   const rec = {
@@ -608,6 +633,18 @@ async function submitScore(name, score) {
     ts: Date.now(),
     nonce: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)
   };
+  // 同一个昵称只留最高分：低于自己历史最高分就不提交，只提醒
+  try {
+    const prev = await rankCloudGet();
+    let best = '0';
+    for (const r of prev) {
+      if (r.name === rec.name && rankBetter(r.score, best)) best = r.score;
+    }
+    if (best !== '0' && !rankBetter(rec.score, best)) {
+      shToast('昵称「' + rec.name + '」历史最高 ' + fmtNum(Number(best)) + '，本局更低，榜上保留最高分');
+      return;
+    }
+  } catch (e) {}
   // 同一台设备每天只放行一个昵称上榜
   const devRec = rankDevRec();
   if (devRec && devRec.name !== rec.name) {
@@ -957,12 +994,35 @@ function acctApply(s){
   acctLastSent = JSON.stringify(acctSnap());
 }
 
+const ACCT_SESSION_MS = 24 * 60 * 60 * 1000;   // 登录有效期 24 小时：今晚 19 点登录 → 明晚 19 点自动退出
 function acctSaveSession(){ try { localStorage.setItem(ACCT_LOCAL, JSON.stringify(acctSession)); } catch (e) {} }
 function acctLoadSession(){
+  let expired = false;
   try {
     const d = JSON.parse(localStorage.getItem(ACCT_LOCAL) || 'null');
-    if (d && d.nick && d.hash) acctSession = d;
+    if (d && d.nick && d.hash) {
+      if (d.at && (Date.now() - Number(d.at) >= ACCT_SESSION_MS)) {
+        expired = true;
+      } else {
+        d.at = Number(d.at) || Date.now();   // 老会话补一个起始时间
+        acctSession = d;
+      }
+    }
   } catch (e) {}
+  if (expired) {
+    try { localStorage.removeItem(ACCT_LOCAL); } catch (e) {}
+    acctSession = null;
+    window.__acctExpired = true;
+  }
+}
+function acctLogout(auto){
+  acctSession = null;
+  try { localStorage.removeItem(ACCT_LOCAL); } catch (e) {}
+  playerName = '匿名玩家';
+  try { sv(); } catch (e) {}
+  const inp = $('nameInp'); if (inp) inp.value = '';
+  try { acctPaint(); } catch (e) {}
+  shToast(auto ? '⏰ 登录已满 24 小时，已自动退出登录' : '👋 已退出登录');
 }
 function acctPaint(){
   // 开发者模式：上传按钮置灰，提示成绩与存档都不许上传
@@ -1011,7 +1071,7 @@ async function acctRegister(){
     if (await acctRead(nick)) { acctSetTip('这个昵称已经被注册了'); shToast('昵称已被占用'); return; }
     const hash = await acctDigest('tap-pw|' + nick.toLowerCase() + '|' + pw);
     await acctWrite(nick, { nick: nick, hash: hash, ver: 1, ts: Date.now(), save: acctSnap() });
-    acctSession = { nick: nick, hash: hash };
+    acctSession = { nick: nick, hash: hash, at: Date.now() };
     acctRegBump();
     acctSaveSession();
     acctBindName(nick);
@@ -1037,7 +1097,7 @@ async function acctLogin(){
     if (!data) { acctSetTip('账号不存在，先注册'); shToast('账号不存在'); return; }
     const hash = await acctDigest('tap-pw|' + nick.toLowerCase() + '|' + pw);
     if (data.hash !== hash) { acctSetTip('口令不对'); shToast('口令不对'); return; }
-    acctSession = { nick: data.nick || nick, hash: data.hash };
+    acctSession = { nick: data.nick || nick, hash: data.hash, at: Date.now() };
     acctSaveSession();
     acctBindName(acctSession.nick);
     $('acctPw').value = '';
@@ -1089,6 +1149,16 @@ acctPaint();
 $('acctReg').onclick = acctRegister;
 $('acctLogin').onclick = acctLogin;
 $('acctUp').onclick = function(){ acctUpload(true); };
+if ($('acctOut')) $('acctOut').onclick = function(){
+  if (!acctSession) { shToast('当前未登录'); return; }
+  shCfm('退出登录', '退出后云端存档不再自动同步，昵称会重置为匿名玩家。确定退出吗？', function(){ acctLogout(false); });
+};
+if (window.__acctExpired) {
+  window.__acctExpired = false;
+  playerName = '匿名玩家';
+  try { sv(); } catch (e) {}
+  setTimeout(function(){ shToast('⏰ 登录已满 24 小时，已自动退出登录'); }, 600);
+}
 $('setB').addEventListener('click', function(){
   if (!acctSession && playerName && playerName !== '匿名玩家') $('acctName').value = playerName;
   acctPaint();
@@ -1165,7 +1235,7 @@ function acctBindInput(el, forceEndOnClick){
 
 // ================= 更新公告（主页入口，红点提示未读） =================
 const NEWS_SEEN = 'tapNewsSeen_v2';
-const NEWS_VER = '3.2';
+const NEWS_VER = '3.3';
 function newsDay(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function newsSeenToday(){
   try { return localStorage.getItem(NEWS_SEEN) === NEWS_VER + '_' + newsDay(); } catch (e) { return false; }
