@@ -206,7 +206,7 @@ body.light .home-desc span{color:#00838f}
   <div class="home-logo">🔘 解压点击器</div>
   <div class="home-desc">最纯粹的点击体验，享受解压的快感。<br>升级你的装备，挑战 <span>极限冰冰冰</span> 模式吧！</div>
   <button class="home-start-btn" id="enterGameBtn">进入游戏</button>
-  <button class="home-news-btn" id="newsBtn"><span class="dot"></span>📢 更新公告 · V3.5</button>
+  <button class="home-news-btn" id="newsBtn"><span class="dot"></span>📢 更新公告 · V3.5.1</button>
 </div>
 <div class="toast" id="toast">🏆 成就解锁：<span id="tName"></span></div>
 <div class="toast tip" id="tip"><span class="tip-tag">💡 提示：</span><span id="tipName"></span></div>
@@ -296,7 +296,7 @@ body.light .home-desc span{color:#00838f}
       <div class="set-i"><div><div class="set-t">按钮大小</div><div class="set-d">调整主按钮尺寸</div></div><div class="slide"><input type="range" id="szS" min="100" max="260" value="170"><span id="szV" style="font-size:.7rem;color:var(--accent)">170 px</span></div></div>
       <div class="set-i"><div><div class="set-t">静音模式</div><div class="set-d">关闭所有音效</div></div><div class="tgl" id="muteT"></div></div>
       <div class="set-i"><div><div class="set-t">暗色模式</div><div class="set-d">深色/浅色主题</div></div><div class="tgl on" id="darkT"></div></div>
-      <div class="set-i"><div><div class="set-t">当前版本</div><div class="set-d">解压点击器 V3.5</div></div><span style="background:linear-gradient(180deg,#fff3b0,#ffd700 40%,#e6a700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:.95rem;">V3.5</span></div>
+      <div class="set-i"><div><div class="set-t">当前版本</div><div class="set-d">解压点击器 V3.5.1</div></div><span style="background:linear-gradient(180deg,#fff3b0,#ffd700 40%,#e6a700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:.95rem;">V3.5.1</span></div>
       <div class="set-i"><div><div class="set-t">清空数据</div><div class="set-d">重置游戏并上传云端成绩</div></div><button class="danger" id="rstB">重置</button></div>
     </div>
     <button class="close" id="cSet">完成</button>
@@ -305,13 +305,16 @@ body.light .home-desc span{color:#00838f}
 <div class="overlay" id="cfmO"><div class="panel confirm"><h3 id="cfmT">确认</h3><p id="cfmM"></p><div class="act"><button class="no" id="cfmN">取消</button><button class="yes" id="cfmY">确认</button></div></div></div>
 <div class="overlay" id="newsO" style="z-index:9500;">
   <div class="panel">
-    <div class="ach-h" style="flex-shrink:0;"><span>📢 更新公告</span><span class="ach-p">V3.5</span></div>
+    <div class="ach-h" style="flex-shrink:0;"><span>📢 更新公告</span><span class="ach-p">V3.5.1</span></div>
     <div class="news-list">
       <div class="news-v">
-        <div class="news-tag"><span>V3.5 更新</span><span>2026-12-26</span></div>
+        <div class="news-tag"><span>V3.5.1 更新</span><span>2026-12-26</span></div>
         <ul>
-          <li>🔒 <b>昵称全网唯一</b>：一个昵称只归第一个用它的玩家（登录账号或匿名设备都算），别人照排行榜上的名字来抢，会直接提示「这个昵称已经有人用了，换一个吧」</li>
+          <li>🔒 <b>昵称全网唯一</b>：一个昵称只归第一个用它的玩家（登录账号或匿名设备都算），别人照排行榜上的名字来抢（<b>不分大小写</b>，大小写不同也算同一个名字），会直接提示「这个昵称已经有人用了，换一个吧」</li>
           <li>⚔️ 分数照样自由竞争：同一昵称只留最高分，别人分数更高就在他自己名下往上排，抢不走你这条记录</li>
+          <li>📜 老成绩全部保留：V3.5.1 之前的老纪录一条没删，谁用自己账号第一次提交这个昵称就归谁，之后就固定了</li>
+          <li>🙈 <b>「匿名玩家」是公共名</b>：系统自动起的这个占位名谁都能用、不绑定账号；但只有一字不差才算，加空格、换行、符号都算普通名字，照常查重</li>
+          <li>🙈 「匿名玩家」设为公共占位名：不登录也能随便用，不加空格符号就行（加了就算普通名字，照样查重）</li>
           <li>🎨 <b>提示分颜色了</b>：真正的成就才用金色「🏆 成就解锁」，其余（积分不足、昵称占用、云端连不上、抽奖结果等）统一改成<b style="color:#5aa9ff">蓝色提示</b>，不再一律顶着"成就解锁"的头</li>
           <li>🧊 极限冰冰冰的抽奖结果、点击不足、点赞提示等一并改成蓝色提示</li>
         </ul>
@@ -456,6 +459,28 @@ const fullScreenChange=()=>{const isFs=document.fullscreenElement||document.webk
   function tapDevId(){ let v=''; try{ v=localStorage.getItem('tapDevId_v1')||''; }catch(e){} 
     if(!v){ v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); try{ localStorage.setItem('tapDevId_v1',v); }catch(e){} } return v; }
   function ownerKey(){ return (acctSession && acctSession.hash) ? ('u'+String(acctSession.hash).slice(0,16)) : ('a'+tapDevId()); }
+  // 昵称占用预检：和服务端 v7 规则一致（不分大小写；有主的只有本人能用；没归属的老记录只有登录账号能认领）
+  const PUBLIC_NICKS=['匿名玩家','匿名用户'];   // 系统自动起的公共占位名，谁都能用
+  async function nickTaken(name){
+    var raw=String(name||'');
+    if(PUBLIC_NICKS.indexOf(raw)>=0) return false;          // 一字不差的公共名：随便用
+    var key=raw.trim().toLowerCase();
+    if(!key) return false;
+    if(PUBLIC_NICKS.indexOf(raw.trim())>=0) return 'reserved';  // 想靠加空格/符号蹭公共名：不行
+    try{
+      var u=SB_TB+'?game_type=eq.'+GAME+'&nick_key=eq.'+encodeURIComponent(key)+'&select=owner&limit=20';
+      var r=await fetch(u,{headers:sbHeaders(),cache:'no-store'});
+      if(!r.ok) return false;            // 查不到先放行，真正提交时服务端还会再拦一次
+      var rows=await r.json();
+      if(!rows||!rows.length) return false;
+      var me=ownerKey(), owned=0;
+      for(var i=0;i<rows.length;i++){
+        if(rows[i] && rows[i].owner){ owned++; if(rows[i].owner===me) return false; }
+      }
+      if(owned>0) return true;           // 已经有主，只剩本人能用
+      return me.charAt(0)!=='u';         // 老记录：登录账号才能认领
+    }catch(e){ return false; }
+  }
   var __seen={};
   function sbHeaders(extra){var h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};if(extra)for(var k in extra)h[k]=extra[k];return h}
   async function rankCloudGet(){
@@ -675,6 +700,10 @@ async function submitScore(name, score) {
     nonce: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
     guest: !acctSession            // 没登录云账号 → 榜单上标注「该用户暂未登录」
   };
+  // 提交前先查这个名字有没有主（和服务端同一套规则）
+  const __tk = await nickTaken(rec.name);
+  if (__tk === 'reserved') { shTip('公共名不能加空格或符号，要么一字不差用「匿名玩家」，要么换个名字'); return; }
+  if (__tk) { shTip('这个昵称已经有人用了（不分大小写），换一个吧'); return; }
   // 同一个昵称只留最高分：低于自己历史最高分就不提交，只提醒
   try {
     const prev = await rankCloudGet();
@@ -722,7 +751,7 @@ async function submitScore(name, score) {
     } catch (err) {
       if (err && err.message === 'NICK_TAKEN') {
         rankLocalSet(rankLocalGet().filter(function (x) { return x.nonce !== rec.nonce; }));
-        shTip('这个昵称已经有人用了，换一个吧');
+        shTip('这个昵称已经有人用了（不分大小写），换一个吧');
         return;
       }
       lastErr = err;
@@ -809,7 +838,11 @@ function devRestoreSnap(){
   return true;
 }
 
-$('saveNameBtn').onclick=()=>{playerName=$('nameInp').value.trim()||'匿名玩家';$('nameInp').blur();devTapCount++;clearTimeout(devTapTimer);devTapTimer=setTimeout(()=>{devTapCount=0;},1000);if(devTapCount>=5){isDevMode=!isDevMode;devTapCount=0;if(isDevMode){shTip("🔥 开发者无限模式开启！");devUsed=true;trueDataBackup={count:count,rLv:rLv,fLv:fLv};devSaveSnap();sv();acctPaint();$('devTitle').textContent="⚠️ 开发者模式已激活 ⚠️";$('devDesc').textContent="无限点击已开启！";$('devModal').classList.add('show');}else{shTip("开发者模式已关闭");devUsed=false;if(!devRestoreSnap()){count=trueDataBackup.count;rLv=trueDataBackup.rLv;fLv=trueDataBackup.fLv;cnt.textContent=fmtNum(count);if(rTimer)clearInterval(rTimer);stR();updUI();updS();sv();devClearSnap();}$('devTitle').textContent="✅ 开发者模式已关闭 ✅";acctPaint();$('devDesc').textContent="数据已还原";$('devModal').classList.add('show');}}else{sv();shTip("昵称已修改");}};
+$('saveNameBtn').onclick=async()=>{const prevName=playerName;const wantName=$('nameInp').value.trim()||'匿名玩家';
+  if(wantName!==prevName){const tk=await nickTaken(wantName);
+    if(tk==='reserved'){shTip('公共名不能加空格或符号，要么一字不差用「匿名玩家」，要么换个名字');$('nameInp').value=prevName;return;}
+    if(tk){shTip('这个名字已经有人用了（不分大小写）；如果是你自己绑过的，登录云存档账号后才能用');$('nameInp').value=prevName;return;}}
+  playerName=wantName;$('nameInp').blur();devTapCount++;clearTimeout(devTapTimer);devTapTimer=setTimeout(()=>{devTapCount=0;},1000);if(devTapCount>=5){isDevMode=!isDevMode;devTapCount=0;if(isDevMode){shTip("🔥 开发者无限模式开启！");devUsed=true;trueDataBackup={count:count,rLv:rLv,fLv:fLv};devSaveSnap();sv();acctPaint();$('devTitle').textContent="⚠️ 开发者模式已激活 ⚠️";$('devDesc').textContent="无限点击已开启！";$('devModal').classList.add('show');}else{shTip("开发者模式已关闭");devUsed=false;if(!devRestoreSnap()){count=trueDataBackup.count;rLv=trueDataBackup.rLv;fLv=trueDataBackup.fLv;cnt.textContent=fmtNum(count);if(rTimer)clearInterval(rTimer);stR();updUI();updS();sv();devClearSnap();}$('devTitle').textContent="✅ 开发者模式已关闭 ✅";acctPaint();$('devDesc').textContent="数据已还原";$('devModal').classList.add('show');}}else{sv();shTip("昵称已修改");}};
 $('devClose').onclick=()=>{$('devModal').classList.remove('show');};
 
 function updS(){const bD=$('bDef');if(curBtn==='default'){bD.textContent='使用中';bD.className='equipped';bD.disabled=true;}else{bD.textContent='装备';bD.className='';bD.disabled=false;}const bW=$('bWd');if(hasWd){if(curBtn==='wood'){bW.textContent='使用中';bW.className='equipped';bW.disabled=true;}else{bW.textContent='装备';bW.className='';bW.disabled=false;}}else{bW.textContent='2000';bW.className='';bW.disabled=count<2000;}const bF=$('bFs');if(hasFs){if(curBtn==='fish'){bF.textContent='使用中';bF.className='equipped';bF.disabled=true;}else{bF.textContent='装备';bF.className='';bF.disabled=false;}}else{bF.textContent='5000';bF.className='';bF.disabled=count<5000;}const rCost=rLv===0?1000:Math.floor(1000*Math.pow(2.2,rLv));const bR=$('bRb');if(rLv===0){bR.textContent='1000';bR.className='';bR.disabled=count<1000;$('rD').textContent='1000 购买';}else if(rLv<10){bR.textContent=rCost;bR.className='';bR.disabled=count<rCost;$('rD').textContent=`Lv.${rLv} (升级翻倍)`;}else{bR.textContent='满级';bR.className='equipped';bR.disabled=true;$('rD').textContent='已满级';}const fCost=Math.floor(1000*Math.pow(3,fLv-1));const bFg=$('bFg');if(fLv<5){bFg.textContent=fCost;bFg.className='';bFg.disabled=count<fCost;$('fD').textContent=`Lv.${fLv} (升级翻倍)`;}else{bFg.textContent='满级';bFg.className='equipped';bFg.disabled=true;$('fD').textContent='已满级';}}
@@ -1282,7 +1315,7 @@ function acctBindInput(el, forceEndOnClick){
 
 // ================= 更新公告（主页入口，红点提示未读） =================
 const NEWS_SEEN = 'tapNewsSeen_v2';
-const NEWS_VER = '3.5';
+const NEWS_VER = '3.5.1';
 function newsDay(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function newsSeenToday(){
   try { return localStorage.getItem(NEWS_SEEN) === NEWS_VER + '_' + newsDay(); } catch (e) { return false; }
