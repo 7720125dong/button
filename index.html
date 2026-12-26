@@ -206,7 +206,7 @@ font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;
 <div class="home-logo">🔘 解压点击器</div>
 <div class="home-desc">最纯粹的点击体验，享受解压的快感。<br>升级你的装备，挑战 <span>极限冰冰冰</span> 模式吧！</div>
 <button class="home-start-btn" id="enterGameBtn">进入游戏</button>
-<button class="home-news-btn" id="newsBtn"><span class="dot"></span>📢 更新公告 · V3.5.3</button>
+<button class="home-news-btn" id="newsBtn"><span class="dot"></span>📢 更新公告 · V3.5.4</button>
 </div>
 <div class="toast" id="toast">🏆 成就解锁：<span id="tName"></span></div>
 <div class="toast tip" id="tip"><span class="tip-tag">💡 提示：</span><span id="tipName"></span></div>
@@ -296,7 +296,7 @@ font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;
 <div class="set-i"><div><div class="set-t">按钮大小</div><div class="set-d">调整主按钮尺寸</div></div><div class="slide"><input type="range" id="szS" min="100" max="260" value="170"><span id="szV" style="font-size:.7rem;color:var(--accent)">170 px</span></div></div>
 <div class="set-i"><div><div class="set-t">静音模式</div><div class="set-d">关闭所有音效</div></div><div class="tgl" id="muteT"></div></div>
 <div class="set-i"><div><div class="set-t">暗色模式</div><div class="set-d">深色/浅色主题</div></div><div class="tgl on" id="darkT"></div></div>
-<div class="set-i"><div><div class="set-t">当前版本</div><div class="set-d">解压点击器 V3.5.3</div></div><span style="background:linear-gradient(180deg,#fff3b0,#ffd700 40%,#e6a700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:.95rem;">V3.5.3</span></div>
+<div class="set-i"><div><div class="set-t">当前版本</div><div class="set-d">解压点击器 V3.5.4</div></div><span style="background:linear-gradient(180deg,#fff3b0,#ffd700 40%,#e6a700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:.95rem;">V3.5.4</span></div>
 <div class="set-i"><div><div class="set-t">清空数据</div><div class="set-d">重置游戏并上传云端成绩</div></div><button class="danger" id="rstB">重置</button></div>
 </div>
 <button class="close" id="cSet">完成</button>
@@ -305,7 +305,7 @@ font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;
 <div class="overlay" id="cfmO"><div class="panel confirm"><h3 id="cfmT">确认</h3><p id="cfmM"></p><div class="act"><button class="no" id="cfmN">取消</button><button class="yes" id="cfmY">确认</button></div></div></div>
 <div class="overlay" id="newsO" style="z-index:9500;">
 <div class="panel">
-<div class="ach-h" style="flex-shrink:0;"><span>📢 更新公告</span><span class="ach-p">V3.5.3</span></div>
+<div class="ach-h" style="flex-shrink:0;"><span>📢 更新公告</span><span class="ach-p">V3.5.4</span></div>
 <div class="news-list">
 <div class="news-v">
 <div class="news-tag"><span>📜 项目迭代历程</span><span>全程回顾</span></div>
@@ -320,12 +320,18 @@ font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;
 </ul>
 </div>
 <div class="news-v">
+<div class="news-tag"><span>V3.5.4 修复</span><span>2026-12-26</span></div>
+<ul>
+<li>🐞 <b>修复误拦</b>：从本站大厅（7720125dong.github.io/games/）点进游戏时，V3.5.3 会误报「请在原站游玩」；现在只有外站 iframe 才拦，大厅内嵌照常玩</li>
+</ul>
+</div>
+<div class="news-v">
 <div class="news-tag"><span>V3.5.3 更新</span><span>2026-12-26</span></div>
 <ul>
 <li>🛡 <b>后端加了来源校验</b>：只有本站页面能提交成绩，别人把页面抄到自己网站也提交不进榜单</li>
 <li>🚦 <b>加了提交频率限制</b>：同一昵称 1 分钟最多提交 2 次，防止连续刷榜；同一条成绩重复发送会被自动去重</li>
 <li>📏 <b>分数有上限了</b>：任何成绩都不能超过当前榜一分数的一半，离谱的天文数字直接拒收</li>
-<li>🚫 <b>禁止整页外嵌</b>：被别人用 iframe 套进他的网站时，页面会显示「请在原站游玩」，不再替别人做嫁衣</li>
+<li>🚫 <b>禁止整页外嵌</b>：被别人用 iframe 套进他的网站时，页面会显示「请在原站游玩」，不再替别人做嫁衣（本站大厅自己的内嵌不受影响）</li>
 <li>★ <b>「早期高分」单独标记</b>：旧版本留下的那条超高成绩（吴彦祖 1.09e18）标为「🏅 早期高分 · 此榜数值最高」，保留展示但<b>不占正式名次、不参与上限计算</b>；正式第 1 名重新从真实成绩算起，等于榜上多了一个并列第一</li>
 <li>📏 <b>上限改成双重校验</b>：不超过有效榜首的 1.5 倍、也不超过自己历史最高分的 2 倍，取更小的那个；榜首可以被慢慢超越，但一步跳到天文数字会被拒收</li>
 </ul>
@@ -1254,7 +1260,7 @@ el.dataset.prevVal = el.value;
 }
 ['acctPw', 'acctName', 'nameInp'].forEach(function(id){ acctBindInput($(id), id === 'acctPw'); });
 const NEWS_SEEN = 'tapNewsSeen_v2';
-const NEWS_VER = '3.5.3';
+const NEWS_VER = '3.5.4';
 function newsDay(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function newsSeenToday(){
 try { return localStorage.getItem(NEWS_SEEN) === NEWS_VER + '_' + newsDay(); } catch (e) { return false; }
@@ -1318,6 +1324,13 @@ if (used >= LIMIT) show();
 document.addEventListener('visibilitychange', function(){ if (document.hidden) used = 0; });
 })();
 </script>
-<script>(function(){try{if(window.top!==window.self){var d=document.createElement('div');d.setAttribute('style','position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0f1320;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font:16px/1.9 -apple-system,sans-serif;text-align:center;padding:24px');d.innerHTML='<div style="font-size:22px;margin-bottom:10px">🎮 请在原站游玩</div><div>本页面不允许被其他网站嵌入<br>原站：7720125dong.github.io/games/</div>';document.body.appendChild(d);}}catch(e){}})();</script>
+<script>(function(){try{
+if(window.top===window.self)return;
+var ref="";try{ref=document.referrer||""}catch(e){}
+if(/^https:\/\/7720125dong\.github\.io\//.test(ref))return;   /* 本站大厅内嵌：放行 */
+var d=document.createElement("div");d.setAttribute("style","position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0f1320;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font:16px/1.9 -apple-system,sans-serif;text-align:center;padding:24px");
+d.innerHTML='<div style="font-size:22px;margin-bottom:10px">🎮 请在原站游玩</div><div>本页面不允许被其他网站嵌入<br>原站：7720125dong.github.io/games/</div>';
+document.body.appendChild(d);
+}catch(e){}})();</script>
 </body>
 </html>
